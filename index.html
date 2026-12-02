@@ -25,6 +25,8 @@ main{min-height:72vh}.page{padding-block:34px 64px}.hero{display:grid;grid-templ
 .reco-list{display:grid;gap:8px;margin-top:12px}.reco-item{text-align:left;background:#eef4ec;border:1px solid #d5e4d6;border-radius:12px;color:var(--ink);display:grid;gap:4px;padding:11px;width:100%}.reco-item:hover{border-color:var(--green)}.reco-item small{font-size:.83rem;color:var(--muted)}.reco-item .badge{justify-self:start}.reco-item .badge.watch{background:#ffe2d6;color:#783622}.reco-detail{width:min(530px,calc(100% - 24px));max-height:calc(100dvh - 35px);overflow:auto;padding:23px;border:1px solid var(--line);border-radius:20px;background:var(--white);color:var(--ink)}.reco-detail::backdrop{background:#132b22a6}.reco-detail h2{font-size:1.8rem;margin:7px 0 10px}.reco-detail .metric{background:var(--soft);margin:12px 0}.reco-detail p{margin-bottom:8px}.reco-detail .actions{margin-top:14px}.stock-draft{margin-top:12px;background:#eef4ec;border-radius:12px;padding:12px 14px}.stock-draft p{margin:4px 0}
 @media(max-width:900px){.analysis-grid{grid-template-columns:1fr}}
 @media(max-width:690px){.brand img{width:123px}.footer .brand img{width:105px}.analytic-intro{padding:16px}.analytic-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.analysis-card{padding:13px}}
+
+.tier-banner{border:1px solid var(--line);background:var(--soft);padding:16px 18px;border-radius:16px;margin-bottom:15px;gap:13px;justify-content:space-between}.tier-banner.growth{background:#e4f1e8;border-color:#bcd7c4}.tier-banner.pro{background:#173e31;border-color:#173e31;color:white}.tier-banner.pro p{color:#dbe9dc}.tier-banner.pro .btn{background:var(--white);color:var(--green)}.tier-banner h2{font-size:1.25rem;margin:4px 0}.tier-links .btn{font-size:.9rem}.tier-feature{padding:11px 0;border-top:1px solid var(--line);margin-top:10px}.pro-grid .metric{background:var(--soft)}.plan ul{padding-left:19px;font-size:.9rem}.plan .badge{margin-top:8px}
 </style>
 </head>
 <body>
@@ -130,6 +132,55 @@ function account(){
 function onboarding(){
  return page('<section class="panel center auth"><h1>Pendaftaran mitra</h1><p>Isi contoh data '+state.role.toLowerCase()+' atau langsung coba dasbor.</p><form data-form="onboarding" autocomplete="off"><label class="field">Nama usaha<input placeholder="Contoh: Roti Sore Jatinangor"></label><label class="field">'+(state.role==="Produsen"?"Jenis produk yang dibuat":"Jenis produk dan sumber stok")+'<input placeholder="Contoh: produk pastry"></label><label class="field">Lokasi outlet<input placeholder="Jatinangor"></label><button class="btn" type="submit">Simulasikan aktivasi outlet</button></form></section>');
 }
+const activeTier=()=>state.trial?"Growth":state.plan;
+const tierLabel=()=>state.trial?"Growth · Uji coba 7 hari":activeTier();
+const tierFeatures={
+ Starter:{title:"Operasional satu outlet",copy:"Catat stok, tayangkan surplus, dan pantau penjualan hari ini.",buttons:[["Catat stok","dash:Stok"],["Lihat ringkasan stok","dash:Analitik"]],features:["Stok harian dan katalog","Penawaran dan pesanan","Ringkasan penjualan"]},
+ Growth:{title:"Analitik dan rekomendasi untuk satu outlet",copy:"Telusuri produk yang sering tersisa dan susun rencana stok besok.",buttons:[["Lihat rekomendasi stok","dash:Analitik"]],features:["Semua fitur Starter","Grafik dan filter per produk","Rekomendasi stok dan ekspor laporan"]},
+ Pro:{title:"Pantau beberapa outlet sekaligus",copy:"Bandingkan performa outlet dan lihat prediksi permintaan untuk hari berikutnya.",buttons:[["Bandingkan outlet","dash:Lintas Outlet"],["Lihat prediksi","dash:Prediksi Permintaan"]],features:["Semua fitur Growth","Hingga lima outlet","Perbandingan outlet dan prediksi permintaan"]}
+};
+function tierBanner(){
+ const current=activeTier(), info=tierFeatures[current];
+ return '<section class="row tier-banner '+current.toLowerCase()+'"><div><span class="badge">'+tierLabel()+'</span><h2>'+info.title+'</h2><p>'+info.copy+'</p></div>'+action("Lihat paket","dash:Paket dan Langganan","ghost")+'</section>';
+}
+function starterOverview(){
+ const items=stockContext(7).allItems;
+ const total=totals(items);
+ return '<div class="analytics"><section class="analysis-card"><h3>Ringkasan 7 hari terakhir</h3><p>Data simulasi untuk satu outlet.</p><div class="analytic-metrics tier-feature">'+[["Paket tersedia",total.available],["Paket terjual",total.sold],["Paket tersisa",total.left]].map(([label,value])=>'<div class="metric"><span>'+label+'</span><strong>'+value+'</strong></div>').join("")+'</div></section><section class="analysis-card"><h3>Analitik dan rekomendasi stok</h3><p>Di Growth, kamu bisa melihat tren per produk dan menyimpan saran stok untuk besok.</p><div class="actions tier-feature">'+action(state.trialUsed?"Lihat paket Growth":"Coba Growth gratis 7 hari",state.trialUsed?"dash:Paket dan Langganan":"trial")+'</div></section></div>';
+}
+function proOverview(forecast){
+ const days=recentDemoDays.slice(-7);
+ const primary=totals(days.flatMap(day=>day.sales));
+ const secondary=totals(days.flatMap(day=>day.sales.map(item=>{
+  const available=Math.round(item.available*.68),sold=Math.min(available,Math.round(item.sold*.56));
+  return {available,sold,left:available-sold};
+ })));
+ const outlets=[["Roti Sore Jatinangor",primary],["Roti Sore Bandung",secondary]];
+ if(forecast){
+  const tomorrow=weekDays[(recentDemoDays.length+5)%7];
+  const matchingDays=recentDemoDays.filter(day=>day.name===tomorrow);
+  const rows=products.map(product=>{
+   const sold=totals(matchingDays.flatMap(day=>day.sales.filter(row=>row.id===product.id))).sold;
+   return [product.name,Math.round(sold/matchingDays.length)];
+  });
+  return '<section class="analysis-card"><h3>Prediksi permintaan besok</h3><p>Roti Sore Jatinangor · Data simulasi. Perkiraan dihitung dari rata-rata penjualan pada hari yang sama dalam riwayat demo.</p><table class="stock-table tier-feature"><thead><tr><th scope="col">Produk</th><th scope="col">Perkiraan paket</th></tr></thead><tbody>'+rows.map(([name,count])=>'<tr><th scope="row">'+name+'</th><td>'+count+'</td></tr>').join("")+'</tbody><tfoot><tr><th scope="row">Total outlet</th><td>'+rows.reduce((sum,row)=>sum+row[1],0)+'</td></tr></tfoot></table></section>';
+ }
+ return '<section class="analysis-card"><h3>Perbandingan outlet</h3><p>Dua outlet demo · Ringkasan 7 hari terakhir.</p><table class="stock-table tier-feature"><thead><tr><th scope="col">Outlet</th><th scope="col">Tersedia</th><th scope="col">Terjual</th><th scope="col">Sisa</th></tr></thead><tbody>'+outlets.map(([name,row])=>stockTableRow(name,row)).join("")+'</tbody><tfoot>'+stockTableRow("Total jaringan",totals(outlets.map(([,row])=>row)))+'</tfoot></table></section>';
+}
+function exportAnalytics(){
+ const {items,allItems}=stockContext();
+ const rows=items.map(item=>[item.name,item.available,item.sold,item.left]);
+ if(state.analysisProduct){
+  const other=totals(allItems.filter(item=>item.id!==state.analysisProduct));
+  rows.push(["Lainnya",other.available,other.sold,other.left]);
+ }
+ const all=totals(allItems);
+ rows.push(["Total outlet",all.available,all.sold,all.left]);
+ const file=new Blob(["\uFEFF"+[["Produk","Tersedia","Terjual","Sisa"],...rows].map(row=>row.join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(file), download=document.createElement("a");
+ download.href=url;download.download="pangriva-stok-"+state.period+"-hari.csv";download.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
 const dashTabs=["Ringkasan","Stok","Penawaran","Pesanan","Analitik","Keuangan","Paket dan Langganan"];
 const demoDemand = [
  {id:1,available:[24,24,26,26,32,35,31],sold:[17,18,19,20,28,32,26]},
@@ -152,8 +203,8 @@ function totals(rows){
  }),{available:0,sold:0,left:0});
 }
 const percent=(part,whole)=>whole?Math.round(part/whole*100)+"%":"0%";
-function stockContext(){
- const days=recentDemoDays.slice(-state.period);
+function stockContext(period=state.period){
+ const days=recentDemoDays.slice(-period);
  const allItems=products.map(item=>({...item,...totals(days.flatMap(day=>day.sales.filter(row=>row.id===item.id)))}));
  const items=allItems.filter(item=>!state.analysisProduct||item.id===state.analysisProduct);
  return {days,items,allItems};
@@ -191,7 +242,7 @@ function stockTableRow(label,row){
 function analyticsPage(){
  const {days,items,allItems}=stockContext();
  const total=totals(items);
- return '<div class="analytics"><section class="analytic-intro"><div><div class="eyebrow">Analitik outlet</div><h2>Pantau penjualan dan sisa stok</h2><p>Bandingkan produk sebelum menentukan jumlah untuk besok.</p></div><span class="analytic-sample">Data simulasi</span></section>'+
+ return '<div class="analytics"><section class="analytic-intro"><div><div class="eyebrow">Analitik outlet</div><h2>Pantau penjualan dan sisa stok</h2><p>Bandingkan produk sebelum menentukan jumlah untuk besok.</p></div><div><span class="analytic-sample">Data simulasi</span><div style="margin-top:8px">'+action("Unduh laporan","export-analytics","light")+'</div></div></section>'+
   '<div class="analysis-filters"><label class="field">Periode<select id="analysis-period">'+[7,14,30].map(n=>'<option value="'+n+'" '+(n===state.period?"selected":"")+'>'+n+' hari terakhir</option>').join("")+'</select></label><label class="field">Produk<select id="analysis-product"><option value="0">Semua produk</option>'+products.map(item=>'<option value="'+item.id+'" '+(state.analysisProduct===item.id?"selected":"")+'>'+item.name+'</option>').join("")+'</select></label></div>'+
   '<div class="analytic-metrics">'+[["Paket tersedia",total.available],["Paket terjual",total.sold],["Paket tersisa",total.left],["Tingkat terjual",percent(total.sold,total.available)]].map(([label,value])=>'<div class="metric"><span>'+label+'</span><strong>'+value+'</strong></div>').join("")+'</div>'+
   '<div class="analysis-grid"><section class="analysis-card"><h3>Tren penjualan dan surplus</h3><p>Jumlah paket pada periode yang dipilih.</p>'+trendChart(days,items)+'</section>'+recommendations(items,days.length)+'</div>'+
@@ -208,13 +259,13 @@ function openRecommendation(id){
  const title=state.role==="Produsen"?"Rencana produksi":"Rencana stok masuk";
  const dialog=document.querySelector("#recommendation");
  state.recommendation={id,target:advice.target};
- dialog.innerHTML='<span class="badge">Simulasi rekomendasi Growth</span><h2 id="recommendation-title">'+item.name+'</h2><p>Dalam '+days.length+' hari, '+item.sold+' dari '+item.available+' paket terjual ('+advice.rate+'). Sebanyak '+item.left+' paket tersisa.</p><div class="metric">'+title+' untuk besok<strong>'+advice.target+' paket</strong><span>Rata-rata tersedia sebelumnya '+advice.usual+' paket per hari.</span></div><p>Hitungan demo memakai rata-rata terjual per hari, dibulatkan ke atas, ditambah satu paket cadangan dan dibatasi pada rata-rata stok yang tersedia.</p><div class="actions">'+((state.trial||state.plan!=="Starter")?action("Simpan rencana stok","save-advice"):action("Lihat uji coba Growth","show-growth"))+action("Tutup","close-advice","ghost")+'</div>';
+ dialog.innerHTML='<span class="badge">Rekomendasi '+activeTier()+'</span><h2 id="recommendation-title">'+item.name+'</h2><p>Dalam '+days.length+' hari, '+item.sold+' dari '+item.available+' paket terjual ('+advice.rate+'). Sebanyak '+item.left+' paket tersisa.</p><div class="metric">'+title+' untuk besok<strong>'+advice.target+' paket</strong><span>Rata-rata tersedia sebelumnya '+advice.usual+' paket per hari.</span></div><p>Hitungan demo memakai rata-rata terjual per hari, dibulatkan ke atas, ditambah satu paket cadangan dan dibatasi pada rata-rata stok yang tersedia.</p><div class="actions">'+((state.trial||state.plan!=="Starter")?action("Simpan rencana stok","save-advice"):action("Lihat uji coba Growth","show-growth"))+action("Tutup","close-advice","ghost")+'</div>';
  dialog.showModal();
 }
 
 function dashboardContent(){
  if(state.dash==="Stok"){
-  return '<section class="panel"><h2>Stok harian</h2><p>Paket Pastry Sore</p><form class="field-list" data-form="stock"><label class="field">'+(state.role==="Produsen"?"Jumlah produksi":"Stok masuk")+'<input name="stock" type="number" min="0" step="1" value="'+state.stock+'" required></label><div class="actions"><button type="submit" class="btn">Simpan catatan demo</button>'+action("Buat penawaran dari stok","dash:Penawaran","ghost")+'</div></form>'+(state.stockDraft?'<aside class="stock-draft"><strong>Rencana stok besok</strong><p>'+products.find(item=>item.id===state.stockDraft.id).name+' · '+state.stockDraft.target+' paket</p>'+link("Hapus rencana","clear-advice")+'</aside>':"")+'</section>';
+  return '<section class="panel"><h2>Stok harian</h2><p>Paket Pastry Sore</p><form class="field-list" data-form="stock"><label class="field">'+(state.role==="Produsen"?"Jumlah produksi":"Stok masuk")+'<input name="stock" type="number" min="0" step="1" value="'+state.stock+'" required></label><div class="actions"><button type="submit" class="btn">Simpan catatan demo</button>'+action("Buat penawaran dari stok","dash:Penawaran","ghost")+'</div></form>'+(state.stockDraft&&activeTier()!=="Starter"?'<aside class="stock-draft"><strong>Rencana stok besok</strong><p>'+products.find(item=>item.id===state.stockDraft.id).name+' · '+state.stockDraft.target+' paket</p>'+link("Hapus rencana","clear-advice")+'</aside>':"")+'</section>';
  }
  if(state.dash==="Penawaran"){
   return '<section class="panel"><h2>Buat penawaran surplus</h2><form class="field-list" data-form="offer"><label class="field">Nama paket<input name="name" value="Paket Pastry Sore" maxlength="65" required></label><div class="field-pair"><label class="field">Jumlah paket<input name="quantity" type="number" min="1" max="'+state.stock+'" required value="1"></label><label class="field">Harga paket<input name="price" type="number" min="1" value="30000" required></label></div><button class="btn" type="submit" '+(state.stock===0?"disabled":"")+'>Tayangkan penawaran demo</button></form></section><section class="panel"><h2>Penawaran sesi ini</h2>'+(state.offers.length?state.offers.map((offer,index)=>'<div class="data-row"><div><strong>'+escape(offer.name)+'</strong><p class="compact">'+offer.quantity+' paket · '+rupiah(offer.price)+' · '+(offer.closed?"Ditutup":"Aktif")+'</p></div>'+(!offer.closed?action("Tutup penawaran","close-offer:"+index,"ghost"):"")+'</div>').join(""):'<p>Belum ada penawaran yang ditayangkan.</p>')+'</section>';
@@ -223,18 +274,30 @@ function dashboardContent(){
   return '<section class="panel"><h2>Pesanan outlet</h2><p>Gunakan pesanan contoh untuk mencoba serah terima.</p><div class="data-row"><div><strong>Paket Pastry Sore</strong><p class="compact">PR-MITRA-01 · '+(state.partnerStatus??"Pesanan baru")+'</p></div>'+(!state.partnerStatus?action("Mulai siapkan","partner-order:Disiapkan"):state.partnerStatus==="Disiapkan"?action("Tandai siap diambil","partner-order:Siap diambil"):state.partnerStatus==="Siap diambil"?action("Validasi kode demo","partner-order:Kode valid"):state.partnerStatus==="Kode valid"?action("Konfirmasi serah terima","partner-order:Selesai"):"")+'</div></section>';
  }
  if(state.dash==="Analitik"){
-  return analyticsPage();
+  return activeTier()==="Starter"?starterOverview():analyticsPage();
+ }
+ if(state.dash==="Lintas Outlet"||state.dash==="Prediksi Permintaan"){
+  return activeTier()==="Pro"?proOverview(state.dash==="Prediksi Permintaan"):starterOverview();
  }
  if(state.dash==="Keuangan"){
   return '<section class="panel"><h2>Keuangan outlet</h2><div class="bill"><div><span>Contoh nilai produk satu paket</span><strong>Rp30.000</strong></div><div><span>Contoh saldo penjualan outlet</span><strong>Rp30.000</strong></div></div><p class="notice">Biaya platform dibayar pembeli dan dicatat terpisah. Saldo ini hanya contoh tampilan.</p></section>';
  }
  if(state.dash==="Paket dan Langganan"){
-  return (state.trial?'<p class="notice" style="margin:0 0 12px">Uji coba Growth aktif · Durasi 7 hari · Rp0 selama uji coba.</p>':"")+'<div class="plans">'+plans.map(plan=>'<article class="plan '+(state.plan===plan.name?"active":"")+'"><h3>'+plan.name+'</h3><strong class="price">'+(plan.price?rupiah(plan.price):"Gratis")+'</strong>'+(plan.price?' <span class="compact">/ bulan</span>':'')+'<p>'+plan.description+'</p>'+(state.plan===plan.name?'<span class="badge">Paket aktif</span>':plan.name==="Growth"?(!state.trial&&!state.trialUsed?action("Coba gratis 7 hari","trial","quiet"):"")+action(state.trial?"Lanjutkan Growth":"Pilih Growth","plan:Growth"):action("Pilih Pro","plan:Pro"))+'</article>').join("")+'</div>';
+  return '<div class="plans">'+plans.map(plan=>{
+   const current=activeTier()===plan.name;
+   const trialActive=current&&state.trial;
+   const controls=trialActive?action("Lanjutkan Growth","plan:Growth"):current?'<span class="badge">Paket aktif</span>':
+    (plan.name==="Growth"&&!state.trialUsed&&state.plan==="Starter"?action("Coba gratis 7 hari","trial","quiet"):"")+action("Pakai "+plan.name,"plan:"+plan.name,current?"quiet":"ghost");
+   return '<article class="plan '+(current?"active":"")+'"><h3>'+plan.name+'</h3><strong class="price">'+(plan.price?rupiah(plan.price):"Gratis")+'</strong>'+(plan.price?' <span class="compact">/ bulan</span>':'')+
+    '<ul>'+tierFeatures[plan.name].features.map(feature=>'<li>'+feature+'</li>').join("")+'</ul>'+
+    (trialActive?'<p class="notice">Rp0 selama uji coba 7 hari.</p>':"")+controls+'</article>';
+  }).join("")+'</div>';
  }
- return '<div class="metrics"><div class="metric">Stok surplus<strong>'+state.stock+' paket</strong></div><div class="metric">Penawaran aktif<strong>'+state.offers.filter(offer=>!offer.closed).length+'</strong></div><div class="metric">Paket langganan<strong>'+state.plan+'</strong></div></div><section class="section panel"><h2>Aktivitas outlet</h2><p>Catat stok, tayangkan surplus, dan siapkan pesanan yang masuk.</p><div class="actions" style="margin-top:12px">'+action("Catat stok","dash:Stok")+action("Lihat pesanan","dash:Pesanan","ghost")+action("Lihat rekomendasi stok","dash:Analitik","quiet")+'</div></section>';
+ return '<div class="metrics"><div class="metric">Stok surplus<strong>'+state.stock+' paket</strong></div><div class="metric">Penawaran aktif<strong>'+state.offers.filter(offer=>!offer.closed).length+'</strong></div><div class="metric">Paket langganan<strong>'+tierLabel()+'</strong></div></div><section class="section panel"><h2>Aktivitas outlet</h2><p>Catat stok, tayangkan surplus, dan siapkan pesanan yang masuk.</p><div class="actions" style="margin-top:12px">'+tierFeatures[activeTier()].buttons.map(([label,cmd],i)=>action(label,cmd,i?"quiet":"")).join("")+action("Lihat pesanan","dash:Pesanan","ghost")+'</div></section>';
 }
 function dashboard(){
- return page('<div class="page-head"><div><h1>Dasbor mitra</h1><p>'+state.role+' · Outlet demo Jatinangor</p></div>'+action("Ganti peran demo","role-switch","ghost")+'</div><div class="dash"><nav class="dashnav" aria-label="Menu mitra">'+dashTabs.map(tab=>action(tab,"dash:"+tab,"ghost",state.dash===tab?'aria-current="page"':'')).join("")+'</nav><div>'+dashboardContent()+'</div></div>');
+ const tabs=activeTier()==="Pro"?[...dashTabs,"Lintas Outlet","Prediksi Permintaan"]:dashTabs;
+ return page('<div class="page-head"><div><h1>Dasbor mitra</h1><p>'+state.role+' · Outlet demo Jatinangor</p></div>'+action("Ganti peran demo","role-switch","ghost")+'</div>'+tierBanner()+'<div class="dash"><nav class="dashnav" aria-label="Menu mitra">'+tabs.map(tab=>action(tab,"dash:"+tab,"ghost",state.dash===tab?'aria-current="page"':'')).join("")+'</nav><div>'+dashboardContent()+'</div></div>');
 }
 const views={welcome,catalog,city,product:detail,login:auth,registerForm:auth,recover:auth,roles:pickRole,checkout,orders,order:orderPage,account,onboarding,dashboard};
 function render(){shell();app.innerHTML=views[state.page]();}
@@ -275,8 +338,9 @@ function runAction(command){
   case "dash":state.dash=value;render();app.querySelector('.dashnav [aria-current="page"]').focus();break;
   case "partner-order":state.partnerStatus=value;render();announce("Status pesanan: "+value+".");break;
   case "close-offer":{const offer=state.offers[Number(value)];if(offer&&!offer.closed){offer.closed=true;state.stock+=offer.quantity;render();announce("Penawaran ditutup.");}break;}
-  case "trial":state.trial=true;state.trialUsed=true;render();announce("Uji coba Growth diaktifkan untuk demo.");break;
-  case "plan":state.plan=value;state.trial=false;render();announce(value+" dipilih dalam simulasi.");break;
+  case "export-analytics":if(activeTier()!=="Starter")exportAnalytics();break;
+  case "trial":state.trial=true;state.trialUsed=true;state.dash="Analitik";go("dashboard");announce("Uji coba Growth diaktifkan untuk demo.");break;
+  case "plan":state.plan=value;state.trial=false;state.dash="Ringkasan";go("dashboard");announce(value+" dipilih dalam simulasi.");break;
  }
 }
 document.addEventListener("click",event=>{const button=event.target.closest("[data-action]");if(button&&!button.disabled)runAction(button.dataset.action);});
