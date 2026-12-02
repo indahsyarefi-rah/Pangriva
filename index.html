@@ -30,6 +30,8 @@ main{min-height:72vh}.page{padding-block:34px 64px}.hero{display:grid;grid-templ
 
 .welcome-paths{display:grid;grid-template-columns:1fr 1fr;gap:15px}.welcome-path{padding:21px;border-radius:18px;border:1px solid var(--line);background:var(--white)}.welcome-path.merchant-path{background:var(--soft);border-color:#c9ddcb}.welcome-path h2{font-size:clamp(1.35rem,2.4vw,2rem);margin:7px 0 8px}.welcome-path .btn{margin-top:13px}.welcome-path .eyebrow{color:var(--green)}
 @media(max-width:690px){.welcome-paths{grid-template-columns:1fr}.welcome-path{padding:16px}}
+
+.review-section{margin-top:24px}.review-heading{justify-content:space-between;align-items:flex-start}.review-summary{color:var(--green);font-weight:750}.review-star{color:#a34e21}.review-card{padding:13px 0;border-top:1px solid var(--line)}.review-card:first-child{margin-top:12px}.review-card p{margin-top:5px;overflow-wrap:anywhere;white-space:pre-wrap}.review-card .row{justify-content:space-between}.review-card small{color:var(--muted)}.review-form fieldset{margin:0;border:0;padding:0;min-width:0}.review-form legend{font-weight:675;margin-bottom:6px}.review-stars{display:flex;gap:5px;flex-wrap:wrap}.review-stars label{cursor:pointer;position:relative}.review-stars input{position:absolute;opacity:0;width:100%;height:100%;inset:0;margin:0;cursor:pointer}.review-stars span{display:grid;place-items:center;min-width:42px;min-height:44px;font-size:1.1rem;border:1px solid var(--line);border-radius:9px;color:var(--green)}.review-stars input:checked+span{background:var(--green);color:white;border-color:var(--green)}.review-stars input:focus-visible+span{outline:3px solid var(--green);outline-offset:2px}.review-form textarea{width:100%;font:inherit;resize:vertical;min-height:93px;border:1px solid var(--line);border-radius:9px;padding:10px;background:var(--white);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -102,9 +104,37 @@ function catalog(){
 function city(){
  return page('<div class="center">'+back("Kembali ke katalog","catalog")+'<section class="panel"><h1 style="font-size:2rem">Pilih lokasi</h1><div class="field-list">'+["Jatinangor","Bandung","Jakarta"].map(place=>action(icon("pin")+place,"set-city:"+place,place===state.city?"quiet":"ghost")).join("")+'</div></section></div>');
 }
+const exampleReviews=[
+ {productId:1,rating:5,name:"Dina",example:true,comment:"Pastry masih renyah. Jadwal ambilnya jelas dan pesanannya sudah siap."},
+ {productId:1,rating:4,name:"Arif",example:true,comment:"Isinya sesuai deskripsi. Ambilnya cepat setelah menunjukkan kode."},
+ {productId:2,rating:5,name:"Rani",example:true,comment:"Isi cokelatnya pas. Enak untuk camilan sore."},
+ {productId:3,rating:4,name:"Bima",example:true,comment:"Rotinya lembut. Lokasi pengambilannya mudah ditemukan."}
+];
+function productReviews(id){
+ const submitted=state.orders.filter(order=>order.product.id===id&&order.review).map(order=>order.review).reverse();
+ return [...submitted,...exampleReviews.filter(review=>review.productId===id)];
+}
+function ratingSummary(reviews){
+ if(!reviews.length)return "Belum ada ulasan";
+ const average=reviews.reduce((sum,review)=>sum+review.rating,0)/reviews.length;
+ return '<span class="review-star" aria-hidden="true">★</span> '+average.toLocaleString("id-ID",{minimumFractionDigits:1,maximumFractionDigits:1})+' dari 5 · '+reviews.length+' ulasan';
+}
+function reviewCard(review){
+ return '<article class="review-card"><div class="row"><div><strong>'+review.name+'</strong> <small>· '+(review.example?"Contoh ulasan":"Pesanan demo selesai")+'</small></div><span class="review-star" aria-label="'+review.rating+' dari 5 bintang"><span aria-hidden="true">'+"★".repeat(review.rating)+"☆".repeat(5-review.rating)+'</span></span></div>'+(review.comment?'<p>'+escape(review.comment)+'</p>':"")+'</article>';
+}
+function reviewSection(item){
+ const reviews=productReviews(item.id);
+ return '<section class="panel review-section" id="ulasan-produk"><div class="row review-heading"><div><h2>Ulasan pembeli</h2><p>Pengalaman pembeli setelah mengambil pesanan.</p></div><strong class="review-summary">'+ratingSummary(reviews)+'</strong></div><div>'+reviews.map(reviewCard).join("")+'</div></section>';
+}
+function orderReview(order){
+ if(state.role!=="Pembeli"||!order.pickedUp)return "";
+ return '<section class="panel" id="ulasan-pesanan" tabindex="-1"><h2>'+(order.review?"Ulasanmu":"Beri ulasan")+'</h2>'+
+  (order.review?reviewCard(order.review)+action("Lihat ulasan produk","product:"+order.product.id,"ghost"):
+   '<p>Bagikan pengalamanmu tentang produk atau proses pengambilannya.</p><form class="field-list review-form" data-form="review" autocomplete="off"><fieldset><legend>Rating</legend><div class="review-stars">'+[1,2,3,4,5].map(rating=>'<label><input type="radio" name="rating" value="'+rating+'" aria-label="'+rating+' dari 5 bintang" required><span aria-hidden="true">'+rating+' ★</span></label>').join("")+'</div></fieldset><label class="field">Komentar (opsional)<textarea name="comment" maxlength="280" placeholder="Bagaimana produk dan proses ambilnya?"></textarea></label><p class="compact">Ulasan hanya tampil selama sesi demo.</p><button type="submit" class="btn">Kirim ulasan</button></form>')+'</section>';
+}
 function detail(){
  const item=product(),stock=available(item);
- return page(back("Kembali ke katalog","catalog")+'<div class="detail"><div class="detail-picture">'+photo(item.image,item.contents)+'</div><article class="detail-info"><div><span class="badge">'+(stock?"Sisa "+stock+" paket":"Stok habis")+'</span><h1 style="margin-top:9px">'+item.name+'</h1><p class="row">'+icon("shop")+item.shop+'</p><strong class="price">'+rupiah(item.price)+'</strong></div><div class="info-block"><strong>Isi paket</strong><p>'+item.contents+'</p></div><div class="info-block"><strong>Ambil di outlet</strong><p>Jatinangor · Hari ini, '+item.time+'</p></div><div class="info-block"><strong>Informasi produk</strong><p>Sisa produksi hari ini. Konsumsi hari ini.</p></div><div class="row buyrow"><div class="quantity"><button type="button" aria-label="Kurangi jumlah" data-action="quantity:-1" '+(state.quantity<=1?'disabled':'')+'>−</button><output aria-label="Jumlah paket">'+state.quantity+'</output><button type="button" aria-label="Tambah jumlah" data-action="quantity:1" '+(state.quantity>=stock?'disabled':'')+'>+</button></div>'+action(stock?"Pesan sekarang":"Stok habis","start-checkout","",stock?"":"disabled")+'</div></article></div>');
+ return page(back("Kembali ke katalog","catalog")+'<div class="detail"><div class="detail-picture">'+photo(item.image,item.contents)+'</div><article class="detail-info"><div><span class="badge">'+(stock?"Sisa "+stock+" paket":"Stok habis")+'</span><h1 style="margin-top:9px">'+item.name+'</h1><p class="row">'+icon("shop")+item.shop+'</p><strong class="price">'+rupiah(item.price)+'</strong></div><div class="info-block"><strong>Isi paket</strong><p>'+item.contents+'</p></div><div class="info-block"><strong>Ambil di outlet</strong><p>Jatinangor · Hari ini, '+item.time+'</p></div><div class="info-block"><strong>Informasi produk</strong><p>Sisa produksi hari ini. Konsumsi hari ini.</p></div><div class="row buyrow"><div class="quantity"><button type="button" aria-label="Kurangi jumlah" data-action="quantity:-1" '+(state.quantity<=1?'disabled':'')+'>−</button><output aria-label="Jumlah paket">'+state.quantity+'</output><button type="button" aria-label="Tambah jumlah" data-action="quantity:1" '+(state.quantity>=stock?'disabled':'')+'>+</button></div>'+action(stock?"Pesan sekarang":"Stok habis","start-checkout","",stock?"":"disabled")+'</div></article></div>'+reviewSection(item));
 }
 function auth(){
  const isRegister=state.page==="registerForm",recovery=state.page==="recover";
@@ -127,7 +157,7 @@ function orders(){
 function orderPage(){
  const order=state.order;
  if(!order)return orders();
- return page(back("Kembali ke pesanan","orders")+'<div class="page-head"><div><h1>Detail pesanan</h1><p>'+order.reference+'</p></div><span class="badge">'+(order.pickedUp?"Selesai":"Siap diambil · Demo")+'</span></div><div class="checkout"><div><section class="panel"><h2>'+order.product.name+'</h2><p>'+order.quantity+' paket · '+order.product.shop+'</p><p>Hari ini, '+order.product.time+'</p></section><section class="panel"><h2>Pengambilan</h2>'+(order.pickedUp?'<p>Serah terima tercatat dalam sesi demo ini.</p>':order.showCode?'<span class="demo-code">'+order.code+'</span>'+action("Simulasikan serah terima","pickup","quiet"):action("Tampilkan kode ambil","reveal"))+'</section></div><section class="panel"><h2>Rincian pembayaran</h2>'+paymentSummary(order.product.price*order.quantity)+'<p class="compact">Metode: '+order.method+'</p></section></div>');
+ return page(back("Kembali ke pesanan","orders")+'<div class="page-head"><div><h1>Detail pesanan</h1><p>'+order.reference+'</p></div><span class="badge">'+(order.pickedUp?"Selesai":"Siap diambil · Demo")+'</span></div><div class="checkout"><div><section class="panel"><h2>'+order.product.name+'</h2><p>'+order.quantity+' paket · '+order.product.shop+'</p><p>Hari ini, '+order.product.time+'</p></section><section class="panel"><h2>Pengambilan</h2>'+(order.pickedUp?'<p>Serah terima tercatat dalam sesi demo ini.</p>':order.showCode?'<span class="demo-code">'+order.code+'</span>'+action("Simulasikan serah terima","pickup","quiet"):action("Tampilkan kode ambil","reveal"))+'</section>'+orderReview(order)+'</div><section class="panel"><h2>Rincian pembayaran</h2>'+paymentSummary(order.product.price*order.quantity)+'<p class="compact">Metode: '+order.method+'</p></section></div>');
 }
 function account(){
  return page('<section class="panel center"><h1 style="font-size:2.2rem">Akun</h1><p style="margin-block:12px">'+(state.role?'Peran sesi demo: '+state.role+'.':'Masuk untuk mencoba alur akun Pangriva.')+'</p><div class="actions">'+(state.role?action("Ganti peran demo","role-switch","ghost")+action("Keluar","logout"):action("Masuk","login")+action("Daftar","register","ghost"))+'</div></section>');
@@ -388,6 +418,13 @@ document.addEventListener("submit",event=>{
   case "register":form.reset();setRole();break;
   case "recover":form.reset();go("login");announce("Simulasi pemulihan selesai. Tidak ada pesan yang dikirim.");break;
   case "onboarding":form.reset();go("dashboard");announce("Outlet demo aktif.");break;
+  case "review":{
+   const order=state.order,rating=Number(form.elements.rating.value);
+   const comment=form.elements.comment.value.trim();
+   if(state.role!=="Pembeli"||!order?.pickedUp||order.review||!Number.isInteger(rating)||rating<1||rating>5||comment.length>280)return;
+   order.review={rating,comment,name:"Kamu"};
+   render();document.querySelector("#ulasan-pesanan").focus();announce("Ulasan ditambahkan untuk sesi demo.");break;
+  }
   case "stock":state.stock=Number(form.elements.stock.value);render();announce("Catatan stok diperbarui untuk sesi ini.");break;
   case "offer":{
    const name=form.elements.name.value.trim(),quantity=Number(form.elements.quantity.value),price=Number(form.elements.price.value);
