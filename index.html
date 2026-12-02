@@ -27,6 +27,9 @@ main{min-height:72vh}.page{padding-block:34px 64px}.hero{display:grid;grid-templ
 @media(max-width:690px){.brand img{width:123px}.footer .brand img{width:105px}.analytic-intro{padding:16px}.analytic-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.analysis-card{padding:13px}}
 
 .tier-banner{border:1px solid var(--line);background:var(--soft);padding:16px 18px;border-radius:16px;margin-bottom:15px;gap:13px;justify-content:space-between}.tier-banner.growth{background:#e4f1e8;border-color:#bcd7c4}.tier-banner.pro{background:#173e31;border-color:#173e31;color:white}.tier-banner.pro p{color:#dbe9dc}.tier-banner.pro .btn{background:var(--white);color:var(--green)}.tier-banner h2{font-size:1.25rem;margin:4px 0}.tier-links .btn{font-size:.9rem}.tier-feature{padding:11px 0;border-top:1px solid var(--line);margin-top:10px}.pro-grid .metric{background:var(--soft)}.plan ul{padding-left:19px;font-size:.9rem}.plan .badge{margin-top:8px}
+
+.welcome-paths{display:grid;grid-template-columns:1fr 1fr;gap:15px}.welcome-path{padding:21px;border-radius:18px;border:1px solid var(--line);background:var(--white)}.welcome-path.merchant-path{background:var(--soft);border-color:#c9ddcb}.welcome-path h2{font-size:clamp(1.35rem,2.4vw,2rem);margin:7px 0 8px}.welcome-path .btn{margin-top:13px}.welcome-path .eyebrow{color:var(--green)}
+@media(max-width:690px){.welcome-paths{grid-template-columns:1fr}.welcome-path{padding:16px}}
 </style>
 </head>
 <body>
@@ -57,7 +60,7 @@ const products = [
  {id:2,name:"Paket Pastry Cokelat",shop:"Roti Sore Jatinangor",price:25000,stock:4,time:"17.00–19.00",contents:"Dua pastry isi cokelat",image:"chocolate"},
  {id:3,name:"Paket Cinnamon Roll",shop:"Dapur Pagi",price:28000,stock:2,time:"16.30–18.30",contents:"Dua cinnamon roll dengan glasir",image:"cinnamon"}
 ];
-const state = {period:7,analysisProduct:0,recommendation:null,stockDraft:null,page:"welcome",role:"",selectedRole:"",authMode:"register",checkoutAfterLogin:false,product:1,quantity:1,city:"Jatinangor",query:"",method:"",orders:[],order:null,dash:"Ringkasan",stock:8,offers:[],plan:"Starter",trial:false};
+const state = {period:7,analysisProduct:0,analysisOutlet:"all",recommendation:null,stockDraft:null,page:"welcome",role:"",selectedRole:"",authMode:"register",checkoutAfterLogin:false,product:1,quantity:1,city:"Jatinangor",query:"",method:"",orders:[],order:null,dash:"Ringkasan",stock:8,offers:[],plan:"Starter",trial:false};
 const app = document.querySelector("#app");
 const action = (label,cmd,kind="",attrs="") => '<button type="button" class="btn '+kind+'" data-action="'+cmd+'" '+attrs+'>'+label+'</button>';
 const link = (label,cmd) => '<button type="button" class="link" data-action="'+cmd+'">'+label+'</button>';
@@ -79,7 +82,7 @@ function productCard(item){
  return '<article class="card product"><button class="card-photo" type="button" aria-label="Lihat '+item.name+'" data-action="'+open+'">'+photo(item.image,item.contents)+'<span class="badge stock">'+(available(item)>0?"Sisa "+available(item)+" paket":"Stok habis")+'</span></button><div class="product-body"><h3><button type="button" data-action="'+open+'">'+item.name+'</button></h3><p class="compact">'+item.shop+'</p><div class="product-foot"><span class="compact row">'+icon("clock")+item.time+'</span><strong class="price">'+rupiah(item.price)+'</strong></div></div></article>';
 }
 function welcome(){
- return page('<section class="hero"><div class="hero-copy"><div class="eyebrow">'+icon("pin")+' Jatinangor</div><h1>Makanan enak,<br><em>jangan disia-siakan.</em></h1><p>Pesan surplus dari bakery dan kedai di sekitarmu. Pilih paketnya, lalu ambil langsung di outlet.</p><div class="actions">'+action("Lihat katalog","catalog","light")+action("Daftar","register","ghost")+'</div></div><div class="hero-photo">'+photo("hero","Paket pastry di dalam kotak bakery")+'<span class="photo-note">'+icon("bag")+' Ambil langsung di outlet</span></div></section><section class="section"><div class="section-head"><div><h2>Surplus hari ini</h2><p>Penawaran contoh dari outlet di Jatinangor.</p></div>'+action("Lihat semua","catalog","ghost")+'</div><div class="product-grid">'+products.map(productCard).join("")+'</div></section>');
+ return page('<section class="hero"><div class="hero-copy"><div class="eyebrow">'+icon("pin")+' Jatinangor</div><h1>Makanan enak,<br><em>jangan disia-siakan.</em></h1><p>Temukan makanan surplus di sekitarmu. Untuk bakery dan kedai, kelola stok dan gunakan analitik untuk merencanakan persediaan.</p><div class="actions">'+action("Lihat katalog","catalog","light")+action("Kenali fitur mitra","merchant-info","ghost")+'</div></div><div class="hero-photo">'+photo("hero","Paket pastry di dalam kotak bakery")+'<span class="photo-note">'+icon("bag")+' Ambil langsung di outlet</span></div></section><section class="section welcome-paths" id="cara-kerja" aria-label="Pangriva untuk pembeli dan mitra"><article class="welcome-path"><div class="eyebrow">'+icon("bag")+' Untuk pembeli</div><h2>Pesan surplus terdekat</h2><p>Lihat stok dan harga, pilih jadwal, lalu ambil pesanan langsung di outlet.</p>'+action("Jelajahi katalog","catalog","ghost")+'</article><article class="welcome-path merchant-path" id="fitur-mitra" tabindex="-1"><div class="eyebrow">'+icon("shop")+' Untuk mitra</div><h2>Kelola stok dan penjualan</h2><p>Catat stok, lacak produk yang terjual dan tersisa, lalu gunakan rekomendasi untuk menyusun rencana stok. Paket Pro bisa membandingkan outlet dan melihat analitik gabungan.</p>'+action("Daftar sebagai mitra","register-merchant")+'</article></section><section class="section"><div class="section-head"><div><h2>Surplus hari ini</h2><p>Penawaran contoh dari outlet di Jatinangor.</p></div>'+action("Lihat semua","catalog","ghost")+'</div><div class="product-grid">'+products.map(productCard).join("")+'</div></section>');
 }
 function shell(){
  const tabs = isPartner() ? [["Dasbor mitra","dashboard","shop"]] : [["Katalog","catalog","home"],["Pesanan","orders","bag"],["Akun","account","user"]];
@@ -150,12 +153,7 @@ function starterOverview(){
 }
 function proOverview(forecast){
  const days=recentDemoDays.slice(-7);
- const primary=totals(days.flatMap(day=>day.sales));
- const secondary=totals(days.flatMap(day=>day.sales.map(item=>{
-  const available=Math.round(item.available*.68),sold=Math.min(available,Math.round(item.sold*.56));
-  return {available,sold,left:available-sold};
- })));
- const outlets=[["Roti Sore Jatinangor",primary],["Roti Sore Bandung",secondary]];
+ const outlets=demoOutlets.map(outlet=>[outlet.name,totals(days.flatMap(day=>outletSales(day,outlet.id)))]);
  if(forecast){
   const tomorrow=weekDays[(recentDemoDays.length+5)%7];
   const matchingDays=recentDemoDays.filter(day=>day.name===tomorrow);
@@ -168,17 +166,17 @@ function proOverview(forecast){
  return '<section class="analysis-card"><h3>Perbandingan outlet</h3><p>Dua outlet demo · Ringkasan 7 hari terakhir.</p><table class="stock-table tier-feature"><thead><tr><th scope="col">Outlet</th><th scope="col">Tersedia</th><th scope="col">Terjual</th><th scope="col">Sisa</th></tr></thead><tbody>'+outlets.map(([name,row])=>stockTableRow(name,row)).join("")+'</tbody><tfoot>'+stockTableRow("Total jaringan",totals(outlets.map(([,row])=>row)))+'</tfoot></table></section>';
 }
 function exportAnalytics(){
- const {items,allItems}=stockContext();
+ const {items,allItems,scope}=stockContext();
  const rows=items.map(item=>[item.name,item.available,item.sold,item.left]);
  if(state.analysisProduct){
   const other=totals(allItems.filter(item=>item.id!==state.analysisProduct));
   rows.push(["Lainnya",other.available,other.sold,other.left]);
  }
  const all=totals(allItems);
- rows.push(["Total outlet",all.available,all.sold,all.left]);
- const file=new Blob(["\uFEFF"+[["Produk","Tersedia","Terjual","Sisa"],...rows].map(row=>row.join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
+ rows.push([scope.id==="all"?"Total jaringan":"Total outlet",all.available,all.sold,all.left]);
+ const file=new Blob(["\uFEFF"+[["Outlet",scope.name],["Produk","Tersedia","Terjual","Sisa"],...rows].map(row=>row.join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
  const url=URL.createObjectURL(file), download=document.createElement("a");
- download.href=url;download.download="pangriva-stok-"+state.period+"-hari.csv";download.click();
+ download.href=url;download.download="pangriva-stok-"+scope.id+"-"+state.period+"-hari.csv";download.click();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 const dashTabs=["Ringkasan","Stok","Penawaran","Pesanan","Analitik","Keuangan","Paket dan Langganan"];
@@ -203,16 +201,35 @@ function totals(rows){
  }),{available:0,sold:0,left:0});
 }
 const percent=(part,whole)=>whole?Math.round(part/whole*100)+"%":"0%";
-function stockContext(period=state.period){
- const days=recentDemoDays.slice(-period);
+const demoOutlets=[
+ {id:"jatinangor",name:"Roti Sore Jatinangor"},
+ {id:"bandung",name:"Roti Sore Bandung"}
+];
+const combinedScope={id:"all",name:"Semua outlet (gabungan)"};
+function outletSales(day,outlet){
+ if(outlet==="jatinangor")return day.sales;
+ return day.sales.map(item=>{
+  const available=Math.round(item.available*.68);
+  const sold=Math.min(available,Math.round(item.sold*.56));
+  return {...item,available,sold,left:available-sold};
+ });
+}
+function stockContext(period=state.period,scopeId=activeTier()==="Pro"?state.analysisOutlet:"jatinangor"){
+ const scope=scopeId==="all"?combinedScope:demoOutlets.find(outlet=>outlet.id===scopeId);
+ const outlets=scopeId==="all"?demoOutlets:[scope];
+ const days=recentDemoDays.slice(-period).map(day=>({...day,sales:outlets.flatMap(outlet=>outletSales(day,outlet.id))}));
  const allItems=products.map(item=>({...item,...totals(days.flatMap(day=>day.sales.filter(row=>row.id===item.id)))}));
  const items=allItems.filter(item=>!state.analysisProduct||item.id===state.analysisProduct);
- return {days,items,allItems};
+ return {days,items,allItems,scope};
 }
-function stockAdvice(item,days){
+function stockAdvice(item,days,scope){
  const usual=Math.round(item.available/days);
  const target=Math.min(usual,Math.ceil(item.sold/days)+1);
- return {target,usual,reduce:target<usual,rate:percent(item.sold,item.available)};
+ if(scope.id!=="all")return {target,usual,reduce:target<usual,rate:percent(item.sold,item.available)};
+ const parts=demoOutlets.map(outlet=>stockAdvice(stockContext(days,outlet.id).allItems.find(row=>row.id===item.id),days,outlet));
+ const combinedTarget=parts.reduce((sum,row)=>sum+row.target,0);
+ const combinedUsual=parts.reduce((sum,row)=>sum+row.usual,0);
+ return {target:combinedTarget,usual:combinedUsual,reduce:combinedTarget<combinedUsual,rate:percent(item.sold,item.available)};
 }
 function trendChart(days,items){
  const names=new Set(items.map(item=>item.id));
@@ -229,43 +246,46 @@ function trendChart(days,items){
   '<div class="chart-axis" aria-hidden="true">'+groups.map(group=>'<span>'+group.title+'</span>').join("")+'</div>'+
   '<details class="chart-details"><summary>Lihat angka grafik'+(step>1?' per '+step+' hari':' per hari')+'</summary><table class="stock-table"><thead><tr><th scope="col">Periode</th><th scope="col">Terjual</th><th scope="col">Tersisa</th></tr></thead><tbody>'+groups.map(group=>'<tr><th scope="row">'+group.title+'</th><td>'+group.sold+'</td><td>'+group.left+'</td></tr>').join("")+'</tbody></table></details>';
 }
-function recommendations(items,days){
+function recommendations(items,days,scope){
  const stockLabel=state.role==="Produsen"?"produksi":"stok masuk";
  return '<section class="analysis-card"><h3>Rekomendasi stok</h3><p>Pilih produk untuk melihat alasannya dan menyiapkan rencana besok.</p><div class="reco-list">'+items.slice().sort((a,b)=>b.left-a.left).map(item=>{
-  const advice=stockAdvice(item,days);
+  const advice=stockAdvice(item,days,scope);
   return '<button type="button" class="reco-item" data-action="recommend:'+item.id+'"><span class="badge '+(advice.reduce?"watch":"")+'">'+(advice.reduce?"Kurangi "+stockLabel:"Pertahankan "+stockLabel)+'</span><strong>'+item.name+'</strong><small>'+advice.usual+' → '+advice.target+' paket per hari · '+advice.rate+' terjual</small><small><u>Lihat rekomendasi</u></small></button>';
  }).join("")+'</div></section>';
 }
 function stockTableRow(label,row){
  return '<tr><th scope="row">'+label+'</th><td>'+row.available+'</td><td>'+row.sold+'</td><td>'+row.left+'</td></tr>';
 }
+function outletFilter(scope){
+ return '<label class="field">Outlet<select id="analysis-outlet">'+[combinedScope,...demoOutlets].map(outlet=>'<option value="'+outlet.id+'" '+(scope.id===outlet.id?"selected":"")+'>'+outlet.name+'</option>').join("")+'</select></label>';
+}
 function analyticsPage(){
- const {days,items,allItems}=stockContext();
+ const {days,items,allItems,scope}=stockContext();
  const total=totals(items);
- return '<div class="analytics"><section class="analytic-intro"><div><div class="eyebrow">Analitik outlet</div><h2>Pantau penjualan dan sisa stok</h2><p>Bandingkan produk sebelum menentukan jumlah untuk besok.</p></div><div><span class="analytic-sample">Data simulasi</span><div style="margin-top:8px">'+action("Unduh laporan","export-analytics","light")+'</div></div></section>'+
-  '<div class="analysis-filters"><label class="field">Periode<select id="analysis-period">'+[7,14,30].map(n=>'<option value="'+n+'" '+(n===state.period?"selected":"")+'>'+n+' hari terakhir</option>').join("")+'</select></label><label class="field">Produk<select id="analysis-product"><option value="0">Semua produk</option>'+products.map(item=>'<option value="'+item.id+'" '+(state.analysisProduct===item.id?"selected":"")+'>'+item.name+'</option>').join("")+'</select></label></div>'+
+ return '<div class="analytics"><section class="analytic-intro"><div><div class="eyebrow">Analitik outlet</div><h2>Pantau penjualan dan sisa stok</h2><p>'+scope.name+'</p></div><div><span class="analytic-sample">Data simulasi</span><div style="margin-top:8px">'+action("Unduh laporan","export-analytics","light")+'</div></div></section>'+
+  '<div class="analysis-filters">'+(activeTier()==="Pro"?outletFilter(scope):"")+'<label class="field">Periode<select id="analysis-period">'+[7,14,30].map(n=>'<option value="'+n+'" '+(n===state.period?"selected":"")+'>'+n+' hari terakhir</option>').join("")+'</select></label><label class="field">Produk<select id="analysis-product"><option value="0">Semua produk</option>'+products.map(item=>'<option value="'+item.id+'" '+(state.analysisProduct===item.id?"selected":"")+'>'+item.name+'</option>').join("")+'</select></label></div>'+
   '<div class="analytic-metrics">'+[["Paket tersedia",total.available],["Paket terjual",total.sold],["Paket tersisa",total.left],["Tingkat terjual",percent(total.sold,total.available)]].map(([label,value])=>'<div class="metric"><span>'+label+'</span><strong>'+value+'</strong></div>').join("")+'</div>'+
-  '<div class="analysis-grid"><section class="analysis-card"><h3>Tren penjualan dan surplus</h3><p>Jumlah paket pada periode yang dipilih.</p>'+trendChart(days,items)+'</section>'+recommendations(items,days.length)+'</div>'+
+  '<div class="analysis-grid"><section class="analysis-card"><h3>Tren penjualan dan surplus</h3><p>Jumlah paket pada periode yang dipilih.</p>'+trendChart(days,items)+'</section>'+recommendations(items,days.length,scope)+'</div>'+
   '<section class="analysis-card"><h3>Rincian per produk</h3><table class="stock-table"><thead><tr><th scope="col">Produk</th><th scope="col">Tersedia</th><th scope="col">Terjual</th><th scope="col">Sisa</th></tr></thead><tbody>'+
   items.map(item=>stockTableRow(link(item.name,"recommend:"+item.id),item)).join("")+
   (state.analysisProduct?stockTableRow("Lainnya",totals(allItems.filter(item=>item.id!==state.analysisProduct))):"")+
-  '</tbody><tfoot>'+stockTableRow("Total outlet",totals(allItems))+'</tfoot></table></section></div>';
+  '</tbody><tfoot>'+stockTableRow(scope.id==="all"?"Total jaringan":"Total outlet",totals(allItems))+'</tfoot></table></section></div>';
 }
 function openRecommendation(id){
- const {days,items}=stockContext();
+ const {days,items,scope}=stockContext();
  const item=items.find(entry=>entry.id===id);
  if(!item)return;
- const advice=stockAdvice(item,days.length);
+ const advice=stockAdvice(item,days.length,scope);
  const title=state.role==="Produsen"?"Rencana produksi":"Rencana stok masuk";
  const dialog=document.querySelector("#recommendation");
- state.recommendation={id,target:advice.target};
- dialog.innerHTML='<span class="badge">Rekomendasi '+activeTier()+'</span><h2 id="recommendation-title">'+item.name+'</h2><p>Dalam '+days.length+' hari, '+item.sold+' dari '+item.available+' paket terjual ('+advice.rate+'). Sebanyak '+item.left+' paket tersisa.</p><div class="metric">'+title+' untuk besok<strong>'+advice.target+' paket</strong><span>Rata-rata tersedia sebelumnya '+advice.usual+' paket per hari.</span></div><p>Hitungan demo memakai rata-rata terjual per hari, dibulatkan ke atas, ditambah satu paket cadangan dan dibatasi pada rata-rata stok yang tersedia.</p><div class="actions">'+((state.trial||state.plan!=="Starter")?action("Simpan rencana stok","save-advice"):action("Lihat uji coba Growth","show-growth"))+action("Tutup","close-advice","ghost")+'</div>';
+ state.recommendation={id,target:advice.target,outlet:scope.name};
+ dialog.innerHTML='<span class="badge">Rekomendasi '+activeTier()+'</span><h2 id="recommendation-title">'+item.name+'</h2><p><strong>'+scope.name+'</strong></p><p>Dalam '+days.length+' hari, '+item.sold+' dari '+item.available+' paket terjual ('+advice.rate+'). Sebanyak '+item.left+' paket tersisa.</p><div class="metric">'+title+' untuk besok<strong>'+advice.target+' paket</strong><span>Rata-rata tersedia sebelumnya '+advice.usual+' paket per hari.</span></div><p>'+(scope.id==="all"?"Rencana gabungan menjumlahkan rekomendasi setiap outlet. Pilih outlet untuk menyimpan rencana stoknya.":"Hitungan demo memakai rata-rata terjual harian ditambah satu paket cadangan, dengan batas rata-rata stok tersedia.")+'</p><div class="actions">'+(scope.id==="all"?action("Pilih outlet","choose-analysis-outlet"):action("Simpan rencana stok","save-advice"))+action("Tutup","close-advice","ghost")+'</div>';
  dialog.showModal();
 }
 
 function dashboardContent(){
  if(state.dash==="Stok"){
-  return '<section class="panel"><h2>Stok harian</h2><p>Paket Pastry Sore</p><form class="field-list" data-form="stock"><label class="field">'+(state.role==="Produsen"?"Jumlah produksi":"Stok masuk")+'<input name="stock" type="number" min="0" step="1" value="'+state.stock+'" required></label><div class="actions"><button type="submit" class="btn">Simpan catatan demo</button>'+action("Buat penawaran dari stok","dash:Penawaran","ghost")+'</div></form>'+(state.stockDraft&&activeTier()!=="Starter"?'<aside class="stock-draft"><strong>Rencana stok besok</strong><p>'+products.find(item=>item.id===state.stockDraft.id).name+' · '+state.stockDraft.target+' paket</p>'+link("Hapus rencana","clear-advice")+'</aside>':"")+'</section>';
+  return '<section class="panel"><h2>Stok harian</h2><p>Paket Pastry Sore</p><form class="field-list" data-form="stock"><label class="field">'+(state.role==="Produsen"?"Jumlah produksi":"Stok masuk")+'<input name="stock" type="number" min="0" step="1" value="'+state.stock+'" required></label><div class="actions"><button type="submit" class="btn">Simpan catatan demo</button>'+action("Buat penawaran dari stok","dash:Penawaran","ghost")+'</div></form>'+(state.stockDraft&&activeTier()!=="Starter"?'<aside class="stock-draft"><strong>Rencana stok besok</strong><p>'+products.find(item=>item.id===state.stockDraft.id).name+' · '+state.stockDraft.target+' paket</p><p>'+state.stockDraft.outlet+'</p>'+link("Hapus rencana","clear-advice")+'</aside>':"")+'</section>';
  }
  if(state.dash==="Penawaran"){
   return '<section class="panel"><h2>Buat penawaran surplus</h2><form class="field-list" data-form="offer"><label class="field">Nama paket<input name="name" value="Paket Pastry Sore" maxlength="65" required></label><div class="field-pair"><label class="field">Jumlah paket<input name="quantity" type="number" min="1" max="'+state.stock+'" required value="1"></label><label class="field">Harga paket<input name="price" type="number" min="1" value="30000" required></label></div><button class="btn" type="submit" '+(state.stock===0?"disabled":"")+'>Tayangkan penawaran demo</button></form></section><section class="panel"><h2>Penawaran sesi ini</h2>'+(state.offers.length?state.offers.map((offer,index)=>'<div class="data-row"><div><strong>'+escape(offer.name)+'</strong><p class="compact">'+offer.quantity+' paket · '+rupiah(offer.price)+' · '+(offer.closed?"Ditutup":"Aktif")+'</p></div>'+(!offer.closed?action("Tutup penawaran","close-offer:"+index,"ghost"):"")+'</div>').join(""):'<p>Belum ada penawaran yang ditayangkan.</p>')+'</section>';
@@ -310,12 +330,14 @@ function runAction(command){
   case "detail":go("product");break;
   case "login":go("login");break;
   case "cancel-login":state.checkoutAfterLogin=false;go("product");break;
+  case "merchant-info":{const info=document.querySelector("#fitur-mitra");info.focus();info.scrollIntoView({block:"start"});break;}
+  case "register-merchant":openRoles("register");state.selectedRole="Produsen";render();app.focus();break;
   case "register":openRoles("register");break;
   case "roles":go("roles");break;
   case "role-switch":openRoles("login");break;
   case "role":state.selectedRole=value;render();app.querySelector('[aria-pressed="true"]').focus();break;
   case "continue-role":if(state.selectedRole){if(state.authMode==="register")go("registerForm");else setRole();}break;
-  case "logout":Object.assign(state,{role:"",selectedRole:"",checkoutAfterLogin:false,period:7,analysisProduct:0,recommendation:null,stockDraft:null,orders:[],order:null,stock:8,offers:[],plan:"Starter",trial:false,trialUsed:false,partnerStatus:null,dash:"Ringkasan",method:"",query:"",city:"Jatinangor"});go("welcome");announce("Sesi demo diakhiri.");break;
+  case "logout":Object.assign(state,{role:"",selectedRole:"",checkoutAfterLogin:false,period:7,analysisProduct:0,analysisOutlet:"all",recommendation:null,stockDraft:null,orders:[],order:null,stock:8,offers:[],plan:"Starter",trial:false,trialUsed:false,partnerStatus:null,dash:"Ringkasan",method:"",query:"",city:"Jatinangor"});go("welcome");announce("Sesi demo diakhiri.");break;
   case "set-city":state.city=value;state.query="";go("catalog");break;
   case "product":state.product=Number(value);state.quantity=1;state.method="";go("product");break;
   case "quantity":state.quantity=Math.max(1,Math.min(available(product()),state.quantity+Number(value)));render();{const control=app.querySelector('[data-action="'+command+'"]');if(control&&!control.disabled)control.focus();else app.querySelector('[data-action="start-checkout"]').focus();}break;
@@ -328,6 +350,7 @@ function runAction(command){
   case "reveal":state.order.showCode=true;render();app.querySelector(".demo-code").setAttribute("tabindex","-1");app.querySelector(".demo-code").focus();break;
   case "pickup":state.order.pickedUp=true;render();app.focus();announce("Serah terima simulasi selesai.");break;
   case "recommend":openRecommendation(Number(value));break;
+  case "choose-analysis-outlet":document.querySelector("#recommendation").close();document.querySelector("#analysis-outlet").focus();break;
   case "close-advice":document.querySelector("#recommendation").close();break;
   case "show-growth":document.querySelector("#recommendation").close();runAction("dash:Paket dan Langganan");break;
   case "save-advice":
@@ -348,6 +371,9 @@ document.addEventListener("input",event=>{if(event.target.id==="search"){state.q
 document.addEventListener("change",event=>{
  const {id,value}=event.target;
  if(id==="method"){state.method=value;app.querySelector('[data-action="pay"]').disabled=!state.method;return;}
+ if(id==="analysis-outlet"&&activeTier()==="Pro"){
+  state.analysisOutlet=value;render();document.getElementById(id).focus();return;
+ }
  if(id==="analysis-period" || id==="analysis-product"){
   const field=id==="analysis-period"?"period":"analysisProduct";
   state[field]=Number(value);
