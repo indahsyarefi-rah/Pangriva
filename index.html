@@ -64,9 +64,7 @@ main{min-height:72vh}.page{padding-block:34px 64px}.hero{display:grid;grid-templ
 .proof-items p,.proof-items cite{font-size:.87rem;color:#e0ecdf}
 .proof-items blockquote{margin:0;border-left:2px solid var(--peach);padding-left:13px;line-height:1.38}
 .proof-items cite{display:block;font-style:normal;margin-top:6px}
-.public-plans{margin-top:18px}
-.public-plans[open] summary{margin-bottom:14px}
-.public-plans summary{width:fit-content;color:var(--green);font-weight:750;cursor:pointer}
+
 .plan .named-features{padding:0;list-style:none;display:grid;gap:9px}
 .plan .named-features li{padding:8px 0 0;border-top:1px solid var(--line)}
 .plan .named-features p{line-height:1.4;margin:2px 0 0}
@@ -99,6 +97,36 @@ main{min-height:72vh}.page{padding-block:34px 64px}.hero{display:grid;grid-templ
 .weekday-grid>div{display:grid;padding:8px 9px;background:var(--soft);border-radius:9px;color:var(--deep)}
 .weekday-grid span{font-size:.85rem}
 .weekday-grid .weekday-peak{background:#f8e4d3;color:#723d26}
+.subscription-offers{margin-top:24px}
+.subscription-intro{margin-bottom:18px}
+.subscription-intro h2{font-size:clamp(1.65rem,3.3vw,2.6rem);margin:0 0 6px}
+.subscription-intro p+ p{margin-top:5px}
+.subscription-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.subscription-card{min-width:0;background:var(--white);border:1px solid var(--line);padding:clamp(16px,2.1vw,27px);border-radius:18px;display:flex;flex-direction:column;gap:12px}
+.subscription-featured{border-color:#88a78d;box-shadow:inset 0 3px var(--green)}
+.subscription-title{display:flex;gap:6px 10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.subscription-title h3{font-size:1.7rem;color:var(--deep)}
+.subscription-quote{display:grid;gap:3px}
+.subscription-quote strong{font-size:clamp(1.9rem,4vw,3.1rem);line-height:1.05;color:var(--deep);letter-spacing:-.06em}
+.subscription-quote span{color:var(--muted)}
+.subscription-saving{font-size:.88rem;color:var(--green);font-weight:650;min-height:1.45em}
+.billing-options{display:flex;flex-wrap:wrap;gap:4px;background:var(--soft);border-radius:11px;padding:4px}
+.billing-options button{padding:8px 6px;min-width:57px;min-height:40px;flex:1;background:transparent;border:1px solid transparent;border-radius:8px;color:var(--deep);font-size:.88rem}
+.billing-options button[aria-pressed="true"]{background:var(--white);border-color:#cddecf;font-weight:800;box-shadow:0 1px 3px #12362720}
+.subscription-cta{display:grid;gap:7px}
+.subscription-current{padding:6px 10px;text-align:center;background:var(--soft);color:var(--deep);border-radius:10px}
+.subscription-features{list-style:none;padding:14px 0 0;margin:0;border-top:1px solid var(--line);display:grid;gap:10px}
+.subscription-features li{position:relative;padding-left:20px}
+.subscription-features li::before{content:"✓";position:absolute;left:0;color:var(--green);font-weight:800}
+.subscription-features p{font-size:.91rem;line-height:1.38;margin-top:2px}
+.subscription-starter{margin-top:14px;padding:14px 16px;background:var(--white);border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.report-preview .analytic-metrics{margin:12px 0}
+.voucher-list{display:grid;gap:8px;margin:12px 0}
+.voucher-card{padding:11px 12px;border:1px dashed #a1b5a4;background:var(--soft);border-radius:10px;display:flex;gap:8px;justify-content:space-between;align-items:center}
+.voucher-card .btn{flex-shrink:0;padding:7px 10px;background:var(--white);font-size:.88rem}
+.voucher-card h3{font-size:1.02rem}
+.voucher-selected{border-style:solid;border-color:var(--green)}
+@media(max-width:690px){.subscription-grid{grid-template-columns:1fr}.subscription-card{gap:10px}.subscription-description{min-height:auto}}
 </style>
 </head>
 <body>
@@ -133,7 +161,9 @@ function createState(){
  return {period:7,analysisProduct:0,analysisOutlet:"all",forecastHorizon:1,ingredientStock:{},recommendation:null,stockDraft:null,
   page:"welcome",role:"",selectedRole:"",authMode:"register",checkoutAfterLogin:false,product:1,quantity:1,
   city:"Jatinangor",query:"",...initialCheckout,orders:[],order:null,sampleOrder:demoPartnerOrder(),
-  dash:"Ringkasan",stock:8,offers:[],plan:"Starter",trial:false,trialUsed:false};
+  dash:"Ringkasan",stock:8,offers:[],subscription:null,trial:false,trialUsed:false,
+  merchantStartedAt:merchantStart(),billingSelection:{Growth:1,Pro:1},requestedTier:"",
+  reportSettings:{recipient:"",sendAt:"",enabled:false}};
 }
 let state;
 const app = document.querySelector("#app");
@@ -180,8 +210,7 @@ function welcome(){
     '<article><h3>Pantau stok terjual dan tersisa</h3><p>Lihat produk yang cepat habis dan mana yang sering tersisa.</p></article>'+
     '<article><h3>Dapatkan rekomendasi stok</h3><p>Gunakan pola penjualan untuk menentukan jumlah paket yang perlu disiapkan besok.</p></article>'+
     '<article><h3>Prediksi kebutuhan bahan baku</h3><p>Dengan Pro, bandingkan outlet dan hitung kebutuhan belanja berdasarkan prediksi paket dan stok bahan.</p></article>'+
-   '</div><details class="public-plans"><summary>Bandingkan paket Starter, Growth, dan Pro</summary>'+plansPage(true)+'</details>'+
-  '</section>'+
+   '</div></section>'+plansPage(true)+
   '<section class="section"><div class="section-head"><div><h2>Surplus hari ini</h2><p>Penawaran contoh dari outlet di Jatinangor.</p></div>'+
   action("Lihat semua","catalog","ghost")+'</div><div class="product-grid">'+products.map(productCard).join("")+'</div></section>'
  );
@@ -258,15 +287,51 @@ const paymentMethods=[
  {id:"shopeepay",label:"ShopeePay",number:"08XX XXXX XXXX",instruction:"Nomor ShopeePay contoh"}
 ];
 const qrDemo="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAN4AAADeAQAAAAB6HIMaAAABiUlEQVR42u2YsY1jMQxEn44CNqQ72FLkDq6m7Yy/FHdA5/yYDWTDl9ylxwWsUEwoYvRmpCH+us5f/GO9i+/i/ysibeUuWIASJYBJ1fIoJikpDyl2248j9Bz8fUyYcF4WMGGMa3OZ1H185DE96meIehWcl2P27XYCuLgzPc657PYb0C60nO05xrhgt+tH7s1jjNGWYI+V4KqNCEldCTbvV+4DDzimBxzcr7PrbC2XFOUyyRR44NHSHZBkCuUy6WENfb2Mp2JjO5opYFXr2eoZD9a2hq2KnrfsvBznZzxczFWuj1tfguGyXLhMIUkKU18lFAsPS8pVrvLYMazaukOu8igPPIqdHvsyQYrdoUkmdSYYLEueUfyhh8azXeVSLkssF6yuBHsxwZJiFWtnyJbdzp1mi5gee8uKmVTvN+/ONjvkWPYlmG3psnDthEBTgr3evPgXHBPOMezWOd9iuYqlF2z7usMTXH/gK/v+1eznmHKdn1+WTI4Hx3ozYevBkq6zHe/f5nfxBxa/AXyKbAbSsqa2AAAAAElFTkSuQmCC";
+const deliveryVoucher={code:"ANTARDEMO",amount:deliveryFee};
+function checkoutVouchers(){
+ const vouchers=[
+  {code:promoDemo.code,title:"Diskon produk "+rupiah(promoDemo.amount),note:"Untuk ambil langsung atau pengantaran.",enabled:true},
+  {code:deliveryVoucher.code,title:"Gratis ongkir hingga "+rupiah(deliveryVoucher.amount),note:"Khusus pesanan antar ke alamat.",enabled:state.fulfillment==="delivery"}
+ ];
+ return '<section class="panel checkout-vouchers"><h2>Voucher</h2><p>Pilih satu voucher demo atau masukkan kode.</p><div class="voucher-list">'+
+  vouchers.map(voucher=>{
+   const applied=state.promoCode===voucher.code;
+   return '<article class="voucher-card '+(applied?"voucher-selected":"")+'"><div><h3>'+voucher.title+'</h3><p class="compact">'+voucher.note+'</p></div>'+
+    action(applied?"Terpasang":voucher.enabled?"Pakai":"Khusus antar","voucher:"+voucher.code,"quiet",(!voucher.enabled||applied)?"disabled":"")+'</article>';
+  }).join("")+'</div>'+
+  '<form class="field-list" data-form="buyer-promo"><label class="field">Masukkan kode voucher<input id="promo-draft" name="promo" maxlength="24" value="'+escape(state.promoDraft)+'" placeholder="Contoh: '+promoDemo.code+'" autocomplete="off"></label>'+
+  '<div class="actions"><button type="submit" class="btn quiet">Terapkan kode</button>'+(state.promoCode?action("Hapus voucher","remove-promo","ghost"):"")+'</div>'+
+  '<p class="compact" id="promo-result" role="status">'+(state.promoMessage||"Maksimal satu voucher per pesanan.")+'</p></form></section>';
+}
+function applyVoucher(rawCode){
+ const code=rawCode.trim().toUpperCase();
+ if(code!==promoDemo.code&&code!==deliveryVoucher.code){
+  state.promoMessage="Kode voucher tidak ditemukan."+(state.promoCode?" Voucher sebelumnya tetap aktif.":"");
+  document.querySelector("#promo-result").textContent=state.promoMessage;
+  return;
+ }
+ if(code===deliveryVoucher.code&&state.fulfillment!=="delivery"){
+  state.promoMessage="Voucher ongkir tersedia untuk pesanan antar ke alamat.";
+  document.querySelector("#promo-result").textContent=state.promoMessage;
+  return;
+ }
+ state.promoCode=code;
+ state.promoDraft=code;
+ state.promoMessage=code===promoDemo.code?"Voucher diskon produk terpasang.":"Voucher gratis ongkir terpasang.";
+ render();document.querySelector("#promo-draft").focus();
+}
 function paymentAmounts(product,quantity,fulfillment,promoCode){
  const subtotal=product.price*quantity;
  const discount=promoCode===promoDemo.code?Math.min(subtotal,promoDemo.amount):0;
  const delivery=fulfillment==="delivery"?deliveryFee:0;
- return {subtotal,discount,delivery,platform:fee,total:subtotal-discount+delivery+fee};
+ const deliveryDiscount=promoCode===deliveryVoucher.code?Math.min(delivery,deliveryVoucher.amount):0;
+ return {subtotal,discount,delivery,deliveryDiscount,platform:fee,total:subtotal-discount+delivery-deliveryDiscount+fee};
 }
 function paymentSummary(amounts){
- const {subtotal,discount,delivery,platform,total}=amounts;
- const rows=[["Harga produk",rupiah(subtotal)],["Diskon promo",discount?"−"+rupiah(discount):rupiah(0)],["Ongkir",rupiah(delivery)],["Biaya platform",rupiah(platform)]];
+ const {subtotal,discount,delivery,deliveryDiscount,platform,total}=amounts;
+ const rows=[["Harga produk",rupiah(subtotal)],["Ongkir",rupiah(delivery)],["Biaya platform",rupiah(platform)]];
+ if(discount)rows.splice(1,0,["Voucher produk","−"+rupiah(discount)]);
+ if(deliveryDiscount)rows.splice(rows.length-1,0,["Voucher ongkir","−"+rupiah(deliveryDiscount)]);
  return '<div class="bill">'+rows.map(([label,value])=>'<div><span>'+label+'</span><strong>'+value+'</strong></div>').join("")+
   '<div class="total"><span>Total bayar</span><strong>'+rupiah(total)+'</strong></div></div>';
 }
@@ -290,8 +355,7 @@ function checkout(){
   '<label><input type="radio" name="fulfillment" id="fulfillment-delivery" value="delivery" '+(delivering?"checked":"")+'> Antar ke alamat <small>'+rupiah(deliveryFee)+' · ongkir simulasi</small></label></fieldset>'+
   '<p class="compact">'+item.shop+' · Hari ini, '+item.time+'</p>'+
   (delivering?'<label class="field">Alamat pengantaran simulasi<input id="delivery-address" maxlength="180" autocomplete="off" value="'+escape(state.deliveryAddress)+'" placeholder="Contoh alamat di Jatinangor" required></label>':'')+'</section>'+
-  '<section class="panel"><h2>Kode promo</h2><form class="field-list" data-form="buyer-promo"><label class="field">Kode promo pembeli<input id="promo-draft" name="promo" maxlength="24" value="'+escape(state.promoDraft)+'" placeholder="Contoh: '+promoDemo.code+'" autocomplete="off"></label>'+
-  '<div class="actions"><button type="submit" class="btn quiet">Pakai promo</button>'+(state.promoCode?action("Hapus promo","remove-promo","ghost"):"")+'</div><p class="compact" id="promo-result" role="status">'+(state.promoMessage||"Coba "+promoDemo.code+" untuk simulasi diskon "+rupiah(promoDemo.amount)+".")+'</p></form></section></div>'+
+  checkoutVouchers()+'</div>'+
   '<section class="panel"><h2>Ringkasan pembayaran</h2>'+paymentSummary(amounts)+'<label class="field">Metode pembayaran simulasi<select id="method"><option value="">Pilih metode pembayaran</option>'+
   paymentMethods.map(option=>'<option value="'+option.id+'" '+(state.method===option.id?"selected":"")+'>'+option.label+'</option>').join("")+
   '</select></label>'+paymentInstructions(method)+'<p class="notice">Gunakan data contoh. Checkout ini tidak mengirim dana.</p>'+
@@ -318,7 +382,7 @@ function orderPage(){
   '<section class="panel"><h2>'+order.product.name+'</h2><p>'+order.quantity+' paket · '+order.product.shop+'</p></section>'+
   '<section class="panel"><h2>'+(delivering?"Pengantaran":"Pengambilan")+'</h2>'+fulfillment+'</section>'+orderReview(order)+'</div>'+
   '<section class="panel"><h2>Rincian pembayaran</h2>'+paymentSummary(order.amounts)+'<p class="compact">Metode: '+method.label+' · Simulasi</p>'+
-  (order.promoCode?'<p class="compact">Kode promo untuk diberikan ke mitra: <strong>'+order.promoCode+'</strong></p>':'')+'</section></div>');
+  (order.voucherCode?'<p class="compact">Voucher terpakai: <strong>'+order.voucherCode+'</strong>'+(order.promoCode?' · Tunjukkan kode ini ke mitra.':'')+'</p>':'')+'</section></div>');
 }
 function account(){
  return page('<section class="panel center"><h1 style="font-size:2.2rem">Akun</h1><p style="margin-block:12px">'+(state.role?'Peran sesi demo: '+state.role+'.':'Masuk untuk mencoba alur akun Pangriva.')+'</p><div class="actions">'+(state.role?action("Ganti peran demo","role-switch","ghost")+action("Keluar","logout"):action("Masuk","login")+action("Daftar","register","ghost"))+'</div></section>');
@@ -326,7 +390,7 @@ function account(){
 function onboarding(){
  return page('<section class="panel center auth"><h1>Pendaftaran mitra</h1><p>Isi contoh data usaha atau langsung coba dasbor.</p><form data-form="onboarding" autocomplete="off"><label class="field">Nama usaha<input placeholder="Contoh: Roti Sore Jatinangor"></label><label class="field">Jenis produk dan sumber stok<input placeholder="Contoh: produk pastry"></label><label class="field">Lokasi outlet<input placeholder="Jatinangor"></label><button class="btn" type="submit">Simulasikan aktivasi outlet</button></form></section>');
 }
-const activeTier=()=>state.trial?"Growth":state.plan;
+const activeTier=()=>state.trial?"Growth":state.subscription?.endsAt>Date.now()?state.subscription.tier:"Starter";
 const tierLabel=()=>state.trial?"Growth · Uji coba 7 hari":activeTier();
 const tierFeatures={
  Starter:{
@@ -337,26 +401,98 @@ const tierFeatures={
  Growth:{
   title:"Kelola stok dengan analitik satu outlet",copy:"Gunakan riwayat penjualan untuk mengenali surplus dan menyiapkan stok besok.",
   buttons:[["Buka analitik stok","dash:Analitik"],["Lihat ringkasan keuangan","dash:Keuangan"]],
-  features:[["Semua fitur Starter","Tetap gunakan etalase, pencatatan stok, dan dasbor keuangan."],["Radar Surplus","Temukan produk dengan tingkat sisa tertinggi pada periode yang dipilih."],["Kalender Surplus","Lihat hari dengan proporsi sisa tertinggi sebagai bahan pertimbangan jadwal promo."],["Tren Penjualan","Telusuri data terjual dan tersisa per produk selama 7, 14, atau 30 hari."],["Rekomendasi Stok","Lihat saran jumlah paket, alasan hitungannya, dan simpan rencana stok."],["Ekspor Laporan Stok","Unduh rincian analitik untuk olah data lanjutan."]]
+  features:[["Semua fitur Starter","Tetap gunakan etalase, pencatatan stok, dan dasbor keuangan."],["Radar Surplus","Temukan produk dengan tingkat sisa tertinggi pada periode yang dipilih."],["Kalender Surplus","Lihat hari dengan proporsi sisa tertinggi sebagai bahan pertimbangan jadwal promo."],["Tren Penjualan","Telusuri data terjual dan tersisa per produk selama 7, 14, atau 30 hari."],["Rekomendasi Stok","Lihat saran jumlah paket, alasan hitungannya, dan simpan rencana stok."],["Ekspor Laporan Stok","Unduh rincian analitik untuk olah data lanjutan."],["Laporan harian dikirim ke email","Ringkasan pesanan, penjualan bersih, dan stok pada jam pilihanmu."]]
  },
  Pro:{
   title:"Rencanakan stok dan bahan baku lintas outlet",copy:"Bandingkan outlet dan ubah prediksi permintaan menjadi daftar kebutuhan bahan.",
   buttons:[["Prediksi bahan baku","dash:Prediksi Bahan Baku"],["Bandingkan outlet","dash:Lintas Outlet"]],
-  features:[["Semua fitur Growth","Akses tren, radar surplus, rekomendasi stok, dan ekspor laporan."],["Analitik Lintas Outlet","Lihat performa per outlet dan gabungan jaringan."],["Prediksi Permintaan","Perkirakan paket terjual untuk 1, 3, atau 7 hari dari pola penjualan pada hari yang sama."],["Prediksi Bahan Baku","Hitung kebutuhan bahan dari prediksi paket dan takaran resep contoh."],["Rencana Belanja Bahan","Masukkan stok bahan per outlet untuk mengetahui jumlah yang masih perlu dibeli."]]
+  features:[["Semua fitur Growth","Akses tren, radar surplus, rekomendasi stok, ekspor, dan laporan harian via email."],["Analitik Lintas Outlet","Lihat performa per outlet dan gabungan jaringan."],["Prediksi Permintaan","Perkirakan paket terjual untuk 1, 3, atau 7 hari dari pola penjualan pada hari yang sama."],["Prediksi Bahan Baku","Hitung kebutuhan bahan dari prediksi paket dan takaran resep contoh."],["Rencana Belanja Bahan","Masukkan stok bahan per outlet untuk mengetahui jumlah yang masih perlu dibeli."]]
  }
 };
+const introductoryKey="pangriva-demo-merchant-start";
+const billingTerms=[{months:1,discount:0},{months:3,discount:2},{months:8,discount:5},{months:12,discount:8}];
+const subscriptionDate=date=>new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Jakarta"}).format(date);
+function addBillingMonths(timestamp,months){
+ const date=new Date(timestamp);
+ const day=date.getUTCDate();
+ date.setUTCDate(1);
+ date.setUTCMonth(date.getUTCMonth()+months);
+ const monthEnd=new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+1,0)).getUTCDate();
+ date.setUTCDate(Math.min(day,monthEnd));
+ return date.getTime();
+}
+function merchantStart(){
+ try{
+  const timestamp=Number(localStorage.getItem(introductoryKey));
+  return Number.isFinite(timestamp)&&timestamp>0&&timestamp<=Date.now()?timestamp:null;
+ }catch{return null;}
+}
+function startMerchantDemo(){
+ if(state.merchantStartedAt)return;
+ state.merchantStartedAt=Date.now();
+ try{localStorage.setItem(introductoryKey,String(state.merchantStartedAt));}catch{}
+}
+function eligibleBillingTerms(now=Date.now()){
+ return billingTerms.filter(term=>term.months!==1||!state.merchantStartedAt||now<addBillingMonths(state.merchantStartedAt,3));
+}
+function billingQuote(plan,term){
+ const base=plan.price*term.months;
+ const saving=Math.round(base*term.discount/100);
+ return {total:base-saving,saving,monthly:Math.round((base-saving)/term.months)};
+}
+function subscriptionFeatures(tier){
+ return '<ul class="subscription-features">'+tierFeatures[tier].features.map(([name,description])=>'<li><strong>'+name+'</strong><p>'+description+'</p></li>').join("")+'</ul>';
+}
 function plansPage(publicView=false){
- const cards=plans.map(plan=>{
-  const current=!publicView&&activeTier()===plan.name;
-  const trialActive=current&&state.trial;
-  const controls=publicView?"":
-   trialActive?action("Lanjutkan Growth","plan:Growth"):current?'<span class="badge">Paket aktif</span>':
-   (plan.name==="Growth"&&!state.trialUsed&&state.plan==="Starter"?action("Coba gratis 7 hari","trial","quiet"):"")+action("Pakai "+plan.name,"plan:"+plan.name,"ghost");
-  return '<article class="plan '+(current?"active":"")+'"><h3>'+plan.name+'</h3><strong class="price">'+(plan.price?rupiah(plan.price):"Gratis")+'</strong>'+
-   (plan.price?' <span class="compact">/ bulan</span>':'')+'<ul class="named-features">'+tierFeatures[plan.name].features.map(([name,description])=>'<li><strong>'+name+'</strong><p>'+description+'</p></li>').join("")+'</ul>'+
-   (trialActive?'<p class="notice">Rp0 selama uji coba 7 hari (simulasi).</p>':"")+controls+'</article>';
+ const eligible=eligibleBillingTerms();
+ const intro=eligible.some(term=>term.months===1);
+ const introCopy=intro?
+  (state.merchantStartedAt?"Pilihan 1 bulan tersedia hingga "+subscriptionDate(addBillingMonths(state.merchantStartedAt,3))+".":"Pilihan 1 bulan tersedia selama 3 bulan pertama sejak aktivasi akun mitra.")+
+   " Setelah periode itu, pilih 3, 8, atau 12 bulan.":
+  "Periode awal akun telah berakhir. Pilih langganan 3, 8, atau 12 bulan.";
+ const cards=plans.filter(plan=>plan.price).map(plan=>{
+  const tier=plan.name;
+  const term=eligible.find(option=>option.months===state.billingSelection[tier])??eligible[0];
+  const quote=billingQuote(plan,term);
+  const current=!publicView&&!state.trial&&activeTier()===tier;
+  const trial=state.trial&&tier==="Growth";
+  const trialAvailable=tier==="Growth"&&!state.trialUsed&&activeTier()==="Starter";
+  const cta=publicView?action("Pilih "+tier,"preview-plan:"+tier,"wide"):
+   current?'<p class="subscription-current"><strong>Paket aktif · '+state.subscription.months+' bulan</strong><br>Berlaku hingga '+subscriptionDate(state.subscription.endsAt)+'</p>':
+   action((trial?"Lanjutkan Growth":"Pakai "+tier)+" · "+term.months+" bulan","plan:"+tier+"-"+term.months,"wide");
+  return '<article class="subscription-card '+(tier==="Growth"?"subscription-featured":"")+'" id="paket-'+tier.toLowerCase()+'">'+
+   '<div class="subscription-title"><h3>'+tier+'</h3>'+(tier==="Growth"?'<span class="badge">Analitik satu outlet</span>':'<span class="badge">Analitik lintas outlet</span>')+'</div>'+
+   '<p class="subscription-description">'+tierFeatures[tier].copy+'</p>'+
+   '<div class="subscription-quote" aria-live="polite"><strong>'+rupiah(quote.total)+'</strong><span>dibayar di muka untuk '+term.months+' bulan</span>'+
+   '<p class="subscription-saving">'+rupiah(quote.monthly)+' per bulan'+(quote.saving?' · Hemat '+term.discount+'% ('+rupiah(quote.saving)+')':"")+'</p></div>'+
+   '<div class="billing-options" role="group" aria-label="Durasi paket '+tier+'">'+eligible.map(option=>
+    '<button type="button" data-action="billing:'+tier+'-'+option.months+'" aria-pressed="'+(term.months===option.months)+'">'+option.months+' bulan</button>').join("")+'</div>'+
+   '<div class="subscription-cta">'+cta+
+   (!publicView&&trialAvailable?action("Coba Growth gratis 7 hari","trial","ghost wide"):"")+
+   (trial&&!publicView?'<p class="compact">Kamu sedang mencoba Growth. Pilih durasi untuk melanjutkan langganan simulasi.</p>':"")+'</div>'+
+   subscriptionFeatures(tier)+'</article>';
  }).join("");
- return (publicView?"":'<div class="section-head"><div><h2>Pilih paket untuk outletmu</h2><p>Aktivasi paket disimulasikan tanpa penagihan.</p></div></div>')+'<div class="plans">'+cards+'</div>';
+ const starterCTA=publicView?"":activeTier()==="Starter"?'<span class="badge">Paket aktif</span>':action("Kembali ke Starter","plan:Starter","ghost");
+ return '<section class="subscription-offers" id="paket-langganan" aria-labelledby="subscription-title"><div class="subscription-intro"><h2 id="subscription-title" tabindex="-1">Pilih paket untuk outletmu</h2>'+
+  '<p>'+introCopy+'</p><p class="compact">Harga dan aktivasi di bawah ini untuk simulasi prototipe.</p></div>'+
+  '<div class="subscription-grid">'+cards+'</div>'+
+  '<div class="subscription-starter"><div><h3>Starter · Gratis</h3><p>Catat stok, tayangkan surplus, dan lihat ringkasan keuangan satu outlet.</p></div>'+starterCTA+'</div></section>';
+}
+function reportsPage(){
+ if(activeTier()==="Starter")return '<section class="panel"><h2>Laporan harian via email</h2><p>Tersedia di Growth dan Pro.</p>'+action("Lihat paket","dash:Paket dan Langganan","quiet")+'</section>';
+ const settings=state.reportSettings;
+ const sales=partnerOrders();
+ const net=sales.reduce((sum,order)=>sum+order.amounts.subtotal-order.amounts.discount,0);
+ return '<div class="analytics"><section class="analytic-intro"><div><div class="eyebrow">'+activeTier()+'</div><h2>Laporan harian via email</h2><p>Terima ringkasan aktivitas outlet setiap hari.</p></div><span class="analytic-sample">Simulasi</span></section>'+
+  '<section class="analysis-card"><h3>Pengaturan pengiriman</h3><p>Simpan alamat dan jam untuk mencoba alur pengiriman. Pengaturan berlaku selama sesi demo.</p>'+
+  '<form class="field-list" data-form="report-email" autocomplete="off"><div class="field-pair"><label class="field">Alamat email contoh<input name="recipient" type="email" maxlength="160" autocomplete="off" placeholder="laporan@example.com" required value="'+escape(settings.recipient)+'"></label>'+
+  '<label class="field">Jam kirim (WIB)<input name="sendAt" type="time" required value="'+escape(settings.sendAt)+'"></label></div>'+
+  '<div class="actions"><button type="submit" class="btn">'+(settings.enabled?"Simpan perubahan":"Aktifkan laporan harian")+'</button>'+
+  (settings.enabled?action("Jeda pengiriman","pause-report","ghost"):"")+'</div></form>'+
+  '<p class="notice">'+(settings.enabled?"Jadwal demo aktif setiap hari pukul "+escape(settings.sendAt)+" WIB. ":"Jadwal demo belum aktif. ")+'Prototipe menampilkan pratinjau email tanpa mengirim pesan.</p></section>'+
+  '<section class="analysis-card report-preview"><h3>Pratinjau isi email</h3><p>Subjek · Ringkasan harian Roti Sore Jatinangor</p><p>Kepada · '+escape(settings.recipient||"laporan@example.com")+'</p>'+
+  '<div class="analytic-metrics">'+[["Pesanan outlet",sales.length],["Penjualan bersih",rupiah(net)],["Stok tersedia",state.stock+" paket"]].map(([name,value])=>'<div class="metric"><span>'+name+'</span><strong>'+value+'</strong></div>').join("")+'</div>'+
+  '<p class="compact">Ringkasan mengambil transaksi dan stok contoh dari dasbor sesi ini.</p></section></div>';
 }
 function analyticsSocialProof(){
  return '<div class="analytics-proof"><p class="proof-label">Contoh ulasan &amp; langganan · Data simulasi</p><div class="proof-items">'+
@@ -498,7 +634,7 @@ function exportAnalytics(){
  download.href=url;download.download="pangriva-stok-"+scope.id+"-"+state.period+"-hari.csv";download.click();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-const dashTabs=["Ringkasan","Stok","Penawaran","Pesanan","Analitik","Keuangan","Paket dan Langganan"];
+const dashTabs=["Ringkasan","Stok","Penawaran","Pesanan","Analitik","Keuangan","Laporan Email","Paket dan Langganan"];
 const demoDemand = [
  {id:1,available:[24,24,26,26,32,35,31],sold:[17,18,19,20,28,32,26]},
  {id:2,available:[18,18,18,20,22,22,20],sold:[9,11,11,12,15,16,14]},
@@ -655,6 +791,7 @@ function dashboardContent(){
   if(state.dash==="Prediksi Bahan Baku")return ingredientForecastPage();
  }
  if(state.dash==="Keuangan")return financePage();
+ if(state.dash==="Laporan Email")return reportsPage();
  if(state.dash==="Paket dan Langganan")return plansPage();
  return '<div class="metrics"><div class="metric">Stok surplus<strong>'+state.stock+' paket</strong></div><div class="metric">Penawaran aktif<strong>'+state.offers.filter(offer=>!offer.closed).length+'</strong></div><div class="metric">Paket langganan<strong>'+tierLabel()+'</strong></div></div><section class="section panel"><h2>Aktivitas outlet</h2><p>Catat stok, tayangkan surplus, dan siapkan pesanan yang masuk.</p><div class="actions" style="margin-top:12px">'+tierFeatures[activeTier()].buttons.map(([label,cmd],i)=>action(label,cmd,i?"quiet":"")).join("")+action("Lihat pesanan","dash:Pesanan","ghost")+'</div></section>';
 }
@@ -665,7 +802,25 @@ function dashboard(){
 const views={welcome,catalog,city,product:detail,login:auth,registerForm:auth,recover:auth,roles:pickRole,checkout,orders,order:orderPage,account,onboarding,dashboard};
 function render(){shell();app.innerHTML=views[state.page]();}
 function openRoles(mode){state.authMode=mode;state.selectedRole=state.checkoutAfterLogin?"Pembeli":"";go("roles");}
-function setRole(){state.role=state.selectedRole;if(state.checkoutAfterLogin&&state.role==="Pembeli"){state.checkoutAfterLogin=false;go("checkout");}else{state.checkoutAfterLogin=false;go(isPartner()?(state.authMode==="register"?"onboarding":"dashboard"):"catalog");}}
+function enterMerchantDashboard(){
+ if(state.requestedTier){
+  const tier=state.requestedTier;
+  state.requestedTier="";
+  state.dash="Paket dan Langganan";
+  go("dashboard");
+  app.querySelector("#paket-"+tier.toLowerCase()).scrollIntoView({block:"start"});
+ }else go("dashboard");
+}
+function setRole(){
+ state.role=state.selectedRole;
+ const resumeCheckout=state.checkoutAfterLogin&&state.role==="Pembeli";
+ state.checkoutAfterLogin=false;
+ if(resumeCheckout){go("checkout");return;}
+ if(!isPartner()){state.requestedTier="";go("catalog");return;}
+ startMerchantDemo();
+ if(state.authMode==="register")go("onboarding");
+ else enterMerchantDashboard();
+}
 function runAction(command){
  const [name,value]=command.split(":");
  switch(name){
@@ -685,14 +840,15 @@ function runAction(command){
   case "product":state.product=Number(value);state.quantity=1;Object.assign(state,initialCheckout);go("product");break;
   case "quantity":state.quantity=Math.max(1,Math.min(available(product()),state.quantity+Number(value)));render();{const control=app.querySelector('[data-action="'+command+'"]');if(control&&!control.disabled)control.focus();else app.querySelector('[data-action="start-checkout"]').focus();}break;
   case "start-checkout":if(state.role==="Pembeli")go("checkout");else{state.checkoutAfterLogin=true;go("login");}break;
+  case "voucher":if(state.page==="checkout")applyVoucher(value);break;
   case "remove-promo":
-   state.promoCode="";state.promoDraft="";state.promoMessage="Promo dihapus.";
+   state.promoCode="";state.promoDraft="";state.promoMessage="Voucher dihapus.";
    render();document.querySelector("#promo-draft").focus();break;
   case "pay":
    if(state.page!=="checkout"||state.role!=="Pembeli"||!checkoutReady())return;
    state.order={product:product(),quantity:state.quantity,method:state.method,
     fulfillment:state.fulfillment,deliveryAddress:state.fulfillment==="delivery"?state.deliveryAddress.trim():"",
-    promoCode:state.promoCode,promoVerified:false,
+    voucherCode:state.promoCode,promoCode:state.promoCode===promoDemo.code?state.promoCode:"",promoVerified:false,
     amounts:paymentAmounts(product(),state.quantity,state.fulfillment,state.promoCode),
     reference:"PR-DEMO-"+String(state.orders.length+1).padStart(3,"0"),
     code:String(2400+state.orders.length+1),showCode:false,pickedUp:false};
@@ -721,8 +877,51 @@ function runAction(command){
   }
   case "close-offer":{const offer=state.offers[Number(value)];if(offer&&!offer.closed){offer.closed=true;state.stock+=offer.quantity;render();announce("Penawaran ditutup.");}break;}
   case "export-analytics":if(activeTier()!=="Starter")exportAnalytics();break;
-  case "trial":state.trial=true;state.trialUsed=true;state.dash="Analitik";go("dashboard");announce("Uji coba Growth diaktifkan untuk demo.");break;
-  case "plan":if(!isPartner()||!plans.some(plan=>plan.name===value))return;state.plan=value;state.trial=false;state.dash=value==="Starter"?"Ringkasan":"Analitik";go("dashboard");announce(value+" dipilih dalam simulasi.");break;
+  case "trial":
+   if(!isPartner()||state.trialUsed||activeTier()!=="Starter")return;
+   state.trial=true;state.trialUsed=true;state.dash="Analitik";go("dashboard");announce("Uji coba Growth diaktifkan untuk demo.");break;
+  case "billing":{
+   const [tier,selection]=value.split("-");
+   const term=eligibleBillingTerms().find(option=>option.months===Number(selection));
+   if(!term||!(tier in state.billingSelection))return;
+   state.billingSelection[tier]=term.months;
+   const view=app.querySelector("#paket-langganan");
+   view.outerHTML=plansPage(state.page==="welcome");
+   app.querySelector('[data-action="'+command+'"]').focus({preventScroll:true});
+   break;
+  }
+  case "preview-plan":
+   state.requestedTier=value;
+   if(isPartner()){enterMerchantDashboard();break;}
+   state.checkoutAfterLogin=false;
+   state.authMode="register";state.selectedRole="Mitra Usaha";go("roles");break;
+  case "plan":{
+   const [tier,requestedMonths]=value.split("-");
+   const plan=plans.find(option=>option.name===tier);
+   if(!isPartner()||!plan)return;
+   state.trial=false;
+   if(plan.price){
+    const eligible=eligibleBillingTerms();
+    const term=eligible.find(option=>option.months===Number(requestedMonths));
+    if(!term){
+     state.billingSelection[tier]=eligible[0].months;
+     render();announce("Pilihan 1 bulan sudah berakhir. Pilih durasi yang tersedia.");
+     break;
+    }
+    const {total}=billingQuote(plan,term);
+    state.subscription={tier,months:term.months,total,endsAt:addBillingMonths(Date.now(),term.months)};
+   }else{
+    state.subscription=null;
+    state.reportSettings.enabled=false;
+   }
+   state.dash="Paket dan Langganan";
+   render();
+   announce(plan.price?tier+" aktif untuk "+state.subscription.months+" bulan dalam simulasi.":tier+" aktif dalam simulasi.");
+   break;
+  }
+  case "pause-report":
+   if(!isPartner()||activeTier()==="Starter")return;
+   state.reportSettings.enabled=false;render();announce("Jadwal laporan demo dijeda.");break;
  }
 }
 document.addEventListener("click",event=>{const button=event.target.closest("[data-action]");if(button&&!button.disabled)runAction(button.dataset.action);});
@@ -739,7 +938,12 @@ document.addEventListener("change",event=>{
  const {id,value}=event.target;
  if(id==="method"||id==="fulfillment-pickup"||id==="fulfillment-delivery"){
   if(id==="method")state.method=value;
-  else state.fulfillment=value;
+  else{
+   state.fulfillment=value;
+   if(value==="pickup"&&state.promoCode===deliveryVoucher.code){
+    state.promoCode="";state.promoDraft="";state.promoMessage="Voucher ongkir dilepas karena pesanan diambil di outlet.";
+   }
+  }
   render();document.getElementById(id).focus();return;
  }
  if(id==="forecast-horizon"&&activeTier()==="Pro"){
@@ -762,7 +966,7 @@ document.addEventListener("submit",event=>{
   case "login":form.reset();openRoles("login");break;
   case "register":form.reset();setRole();break;
   case "recover":form.reset();go("login");announce("Simulasi pemulihan selesai. Tidak ada pesan yang dikirim.");break;
-  case "onboarding":form.reset();go("dashboard");announce("Outlet demo aktif.");break;
+  case "onboarding":form.reset();enterMerchantDashboard();announce("Outlet demo aktif.");break;
   case "review":{
    const order=state.order,rating=Number(form.elements.rating.value);
    const comment=form.elements.comment.value.trim();
@@ -770,18 +974,12 @@ document.addEventListener("submit",event=>{
    order.review={rating,comment,name:"Kamu"};
    render();document.querySelector("#ulasan-pesanan").focus();announce("Ulasan ditambahkan untuk sesi demo.");break;
   }
-  case "buyer-promo":{
-   const code=form.elements.promo.value.trim().toUpperCase();
-   if(code===promoDemo.code){
-    state.promoCode=code;state.promoDraft=code;
-    state.promoMessage="Promo diterapkan · "+rupiah(promoDemo.amount)+" untuk sesi demo.";
-    render();document.querySelector("#promo-draft").focus();
-   }else{
-    const message="Kode promo tidak ditemukan."+(state.promoCode?" Promo sebelumnya masih aktif.":"");
-    state.promoMessage=message;form.querySelector("#promo-result").textContent=message;
-   }
-   break;
+  case "report-email":{
+   if(!isPartner()||activeTier()==="Starter"||!form.checkValidity())return;
+   state.reportSettings={recipient:form.elements.recipient.value.trim(),sendAt:form.elements.sendAt.value,enabled:true};
+   render();announce("Jadwal laporan demo disimpan. Pratinjau email tersedia.");break;
   }
+  case "buyer-promo":applyVoucher(form.elements.promo.value);break;
   case "merchant-promo":{
    if(!isPartner())return;
    const order=partnerOrders().find(item=>item.reference===form.dataset.order);
