@@ -293,7 +293,7 @@ h1,h2,h3{font-weight:700;letter-spacing:-.025em;line-height:1.15}
 .an-bahan-icon{width:42px;height:42px;border-radius:21px;background:#ffffff22;display:grid;place-items:center}.an-bahan-icon .icon{width:21px;height:21px;color:#fff}
 .btn.an-cta{margin-top:auto;background:#e77954;color:var(--ink);border-color:#e77954}.btn.an-cta:hover{filter:brightness(1.06)}
 @media(max-width:960px){.an-row2,.an-row4{grid-template-columns:minmax(0,1fr)}.an-row3{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:690px){.an-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.an-kpi{padding:14px 16px;min-height:112px}.an-kpi strong{font-size:2rem}.an-row3{grid-template-columns:minmax(0,1fr)}.an-card{padding:16px}.an-head h2{font-size:1.7rem}.an-filters{flex-wrap:nowrap;overflow-x:auto;margin-inline:-14px;padding-inline:14px}.an-filters .field{flex:none}
+@media(max-width:690px){.an-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.an-kpi{padding:14px 16px;min-height:112px}.an-kpi strong{font-size:2rem}.an-row3{grid-template-columns:minmax(0,1fr)}.an-card{padding:16px}.an-head h1{font-size:1.7rem}.an-filters{flex-wrap:nowrap;overflow-x:auto;margin-inline:-14px;padding-inline:14px}.an-filters .field{flex:none}
 .an-table thead{position:absolute;left:-9999px}.an-table,.an-table tbody,.an-table tfoot,.an-table tr,.an-table th,.an-table td{display:block}.an-table tr{border-top:1px solid var(--line);padding:12px 0}.an-table th[scope="row"]{padding:0 0 6px;border:0}.an-table td{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border:0;text-align:right}.an-table td::before{content:attr(data-label);color:var(--muted);text-align:left}.an-table td .an-rate{flex:1;justify-content:flex-end;max-width:60%}}
 
 /* Shell mitra: sidebar, top bar, tab bar ponsel */
@@ -358,6 +358,26 @@ body.app-mode{background:#eef3f0}
  .more-foot{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
  .feedback{bottom:86px}
 }
+
+/* Samakan tab analitik lain dengan tampilan Analitik */
+body.app-mode .analytic-intro{background:none;color:var(--ink);padding:0 0 2px;border-radius:0;align-items:flex-end}
+body.app-mode .analytic-intro h1{font-size:2.1rem;line-height:1.15;margin:4px 0 0}
+body.app-mode .analytic-intro p{margin:6px 0 0;color:var(--muted)}
+body.app-mode .analytic-intro .eyebrow{color:var(--rust);font-size:.74rem}
+body.app-mode .analytic-sample{padding:8px 14px;border-radius:999px;background:var(--soft);color:var(--green);font-size:.8rem;font-weight:600}
+body.app-mode .analysis-card,body.app-mode .analytic-metrics .metric,body.app-mode .panel,body.app-mode .metric{border:0;border-radius:18px;box-shadow:none}
+body.app-mode .analysis-card{padding:20px}
+body.app-mode .analytic-metrics{gap:16px}
+body.app-mode .analytic-metrics .metric{padding:18px 20px}
+body.app-mode .analytic-metrics .metric span{font-size:.9rem}
+body.app-mode .analytic-metrics .metric strong{font:600 1.7rem/1.2 Poppins,Inter,sans-serif;color:var(--ink);margin-top:6px}
+body.app-mode .analytic-metrics .metric:first-child{background:radial-gradient(160px 110px at 0% 0%,#2aa06d66,transparent),linear-gradient(150deg,#0f6b46,var(--green) 55%,var(--deep));color:#fff}
+body.app-mode .analytic-metrics .metric:first-child span{color:#d6e8de}
+body.app-mode .analytic-metrics .metric:first-child strong{color:#fff}
+body.app-mode .report-preview .analytic-metrics .metric:first-child{background:var(--paper);color:var(--ink)}
+body.app-mode .report-preview .analytic-metrics .metric:first-child span{color:var(--muted)}
+body.app-mode .report-preview .analytic-metrics .metric:first-child strong{color:var(--ink)}
+@media(max-width:690px){body.app-mode .analytic-intro h1{font-size:1.7rem}body.app-mode .analytic-metrics{gap:12px}body.app-mode .analytic-metrics .metric{padding:14px 16px}body.app-mode .analysis-card{padding:16px}}
 </style>
 </head>
 <body>
@@ -1704,8 +1724,11 @@ function dashboard(){
  const tabs=activeTier()==="Pro"?[...dashTabs,"Lintas Outlet","Prediksi Permintaan"]:dashTabs;
  const inMain=mainTabs.includes(state.dash);
  const tabBar=[...mainTabs.map(tab=>'<button type="button" data-action="dash:'+tab+'" '+(state.dash===tab?'aria-current="page"':'')+'>'+icon(dashIcons[tab])+'<span>'+tab+'</span></button>'),'<button type="button" data-action="more" aria-haspopup="dialog" '+(!inMain||state.moreOpen?'aria-current="page"':'')+'>'+icon("grid")+'<span>Lainnya</span></button>'].join("");
- const title=state.dash==="Analitik"?"":'<div class="app-title"><h1>'+state.dash+'</h1><p>'+(dashSub[state.dash]||"")+'</p></div>';
- return '<div class="app"><aside class="side"><button type="button" class="brand" data-action="welcome" aria-label="Pangriva, halaman awal"><img src="'+brandImage+'" alt="Pangriva"></button><p class="side-label">Menu mitra</p><nav class="dashnav side-nav" aria-label="Menu mitra">'+tabs.map(sideItem).join("")+'</nav>'+sidePromo()+'</aside><div class="app-main"><header class="app-top"><button type="button" class="brand app-top-brand" data-action="welcome" aria-label="Pangriva, halaman awal"><img src="'+brandImage+'" alt="Pangriva"></button><div class="app-ctx"><strong>'+escape(state.businessName||"Outlet demo")+'</strong><span>'+escape(state.businessPlace||"Jatinangor")+'</span></div><span class="tier-chip">'+escape(tierLabel())+'</span><button type="button" class="top-ghost hide-mobile" data-action="role-switch">'+icon("swap")+'<span>Ganti peran demo</span></button><div class="app-user"><span class="avatar" aria-hidden="true">'+partnerInitials()+'</span><div class="hide-mobile"><strong>'+state.role+'</strong><span>Akun demo</span></div></div><button type="button" class="top-ghost hide-mobile" data-action="logout">'+icon("out")+'<span>Keluar</span></button></header><div class="app-body">'+title+(state.dash==="Ringkasan"?tierBanner():"")+'<div class="app-content">'+dashboardContent()+'</div></div></div><nav class="app-tabs" aria-label="Navigasi ponsel">'+tabBar+'</nav>'+moreSheet(tabs)+'</div>';
+ let content=dashboardContent();
+ const hasIntro=content.includes('<section class="analytic-intro">');
+ if(hasIntro)content=content.replace(/(<section class="analytic-intro">[\s\S]*?)<h2>([\s\S]*?)<\/h2>/,'$1<h1>$2</h1>');
+ const title=(state.dash==="Analitik"||hasIntro)?"":'<div class="app-title"><h1>'+state.dash+'</h1><p>'+(dashSub[state.dash]||"")+'</p></div>';
+ return '<div class="app"><aside class="side"><button type="button" class="brand" data-action="welcome" aria-label="Pangriva, halaman awal"><img src="'+brandImage+'" alt="Pangriva"></button><p class="side-label">Menu mitra</p><nav class="dashnav side-nav" aria-label="Menu mitra">'+tabs.map(sideItem).join("")+'</nav>'+sidePromo()+'</aside><div class="app-main"><header class="app-top"><button type="button" class="brand app-top-brand" data-action="welcome" aria-label="Pangriva, halaman awal"><img src="'+brandImage+'" alt="Pangriva"></button><div class="app-ctx"><strong>'+escape(state.businessName||"Outlet demo")+'</strong><span>'+escape(state.businessPlace||"Jatinangor")+'</span></div><span class="tier-chip">'+escape(tierLabel())+'</span><button type="button" class="top-ghost hide-mobile" data-action="role-switch">'+icon("swap")+'<span>Ganti peran demo</span></button><div class="app-user"><span class="avatar" aria-hidden="true">'+partnerInitials()+'</span><div class="hide-mobile"><strong>'+state.role+'</strong><span>Akun demo</span></div></div><button type="button" class="top-ghost hide-mobile" data-action="logout">'+icon("out")+'<span>Keluar</span></button></header><div class="app-body">'+title+(state.dash==="Ringkasan"?tierBanner():"")+'<div class="app-content">'+content+'</div></div></div><nav class="app-tabs" aria-label="Navigasi ponsel">'+tabBar+'</nav>'+moreSheet(tabs)+'</div>';
 }
 
 const views={welcome,catalog,city,product:detail,login:auth,registerForm:auth,recover:auth,roles:pickRole,checkout,wallet:walletPage,materialsPreview,orders,order:orderPage,account,onboarding,dashboard};
