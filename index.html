@@ -624,17 +624,17 @@ const tierFeatures={
  Starter:{
   title:"Mulai kelola penjualan satu outlet",copy:"Catat stok dan penjualan, tayangkan surplus di marketplace, dan pantau pendapatan satu outlet.",
   buttons:[["Catat stok","dash:Stok"],["Lihat keuangan","dash:Keuangan"]],
-  features:[["Pencatatan Stok dan Penjualan","Catat jumlah paket yang tersedia dan gunakan stok untuk membuat penawaran."],["Etalase Surplus di Marketplace","Tayangkan paket, atur harga, dan kelola pesanan serta kode promo."],["Dasbor Dasar","Lihat penjualan kotor, diskon, dan pendapatan bersih per transaksi."],["Riwayat 30 hari","Riwayat penjualan dan sisa tersimpan 30 hari untuk 1 outlet."]]
+  features:[["Pencatatan Stok dan Penjualan","Catat jumlah paket yang tersedia dan gunakan stok untuk membuat penawaran."],["Etalase Surplus di Marketplace","Tayangkan paket, atur harga, dan kelola pesanan serta kode promo."],["Dasbor Dasar","Lihat penjualan kotor, diskon, dan pendapatan bersih per transaksi."],["Resep dan Analitik Bahan Baku","Tentukan sendiri bahan dan takaran tiap produk atau paket, lalu lihat kebutuhan bahan dan rencana belanja."],["Riwayat 30 hari","Riwayat penjualan dan sisa tersimpan 30 hari untuk 1 outlet."]]
  },
  Growth:{
   title:"Kelola stok dengan analitik satu outlet",copy:"Gunakan riwayat penjualan untuk mengenali surplus dan menyiapkan stok besok di satu outlet.",
   buttons:[["Buka analitik stok","dash:Analitik"],["Lihat ringkasan keuangan","dash:Keuangan"]],
-  features:[["Semua fitur Starter","Tetap gunakan etalase, pencatatan stok, dan dasbor keuangan."],["Radar Surplus","Temukan produk dengan tingkat sisa tertinggi pada periode yang dipilih."],["Kalender Surplus","Lihat hari dengan proporsi sisa tertinggi sebagai bahan pertimbangan jadwal promo."],["Tren Penjualan","Telusuri data terjual dan tersisa per produk selama 7, 14, atau 30 hari."],["Rekomendasi Stok","Lihat saran jumlah paket, alasan hitungannya, dan simpan rencana stok."],["Laporan Unduhan","Unduh rincian analitik untuk olah data lanjutan."],["Laporan harian dikirim ke email","Ringkasan pesanan, penjualan bersih, dan stok pada jam pilihanmu."],["Riwayat 12 bulan","Riwayat penjualan dan sisa tersimpan 12 bulan untuk 1 outlet."]]
+  features:[["Semua fitur Starter","Tetap gunakan etalase, pencatatan stok, resep bahan baku, dan dasbor keuangan."],["Radar Surplus","Temukan produk dengan tingkat sisa tertinggi pada periode yang dipilih."],["Kalender Surplus","Lihat hari dengan proporsi sisa tertinggi sebagai bahan pertimbangan jadwal promo."],["Tren Penjualan","Telusuri data terjual dan tersisa per produk selama 7, 14, atau 30 hari."],["Rekomendasi Stok","Lihat saran jumlah paket, alasan hitungannya, dan simpan rencana stok."],["Laporan Unduhan","Unduh rincian analitik untuk olah data lanjutan."],["Laporan harian dikirim ke email","Ringkasan pesanan, penjualan bersih, dan stok pada jam pilihanmu."],["Riwayat 12 bulan","Riwayat penjualan dan sisa tersimpan 12 bulan untuk 1 outlet."]]
  },
  Pro:{
   title:"Rencanakan stok dan bahan baku lintas outlet",copy:"Bandingkan hingga 5 outlet dan ubah prediksi permintaan menjadi daftar kebutuhan bahan sesuai resep yang kamu atur.",
   buttons:[["Atur resep dan bahan","dash:Analitik Bahan Baku"],["Bandingkan outlet","dash:Lintas Outlet"]],
-  features:[["Semua fitur Growth","Akses tren, radar surplus, rekomendasi stok, laporan unduhan, dan laporan harian via email."],["Hingga 5 outlet","Kelola maksimal 5 outlet dalam satu akun."],["Analitik Lintas Outlet","Lihat performa per outlet dan gabungan jaringan."],["Prediksi Permintaan (tahap 2)","Perkirakan paket terjual untuk 1, 3, atau 7 hari dari pola penjualan pada hari yang sama."],["Resep per Produk","Tentukan sendiri bahan dan takaran tiap produk atau paket, termasuk produk baru."],["Analitik Bahan Baku","Uji skenario permintaan, lihat perkiraan kapan stok habis, dan hitung kebutuhan, prioritas restok, serta biaya belanja."],["Rencana Belanja Bahan","Masukkan stok dan harga bahan per outlet untuk mengetahui jumlah yang masih perlu dibeli."],["Dukungan prioritas","Bantuan prioritas untuk pendampingan dan kendala operasional."]]
+  features:[["Semua fitur Growth","Akses tren, radar surplus, rekomendasi stok, laporan unduhan, dan laporan harian via email."],["Hingga 5 outlet","Kelola maksimal 5 outlet dalam satu akun."],["Analitik Lintas Outlet","Lihat performa per outlet dan gabungan jaringan."],["Prediksi Permintaan (tahap 2)","Perkirakan paket terjual untuk 1, 3, atau 7 hari dari pola penjualan pada hari yang sama."],["Bahan Baku Lintas Outlet","Bandingkan kebutuhan bahan, prioritas restok, dan biaya belanja antar outlet dengan resep yang sama."],["Dukungan prioritas","Bantuan prioritas untuk pendampingan dan kendala operasional."]]
  }
 };
 const introductoryKey="pangriva-demo-merchant-start";
@@ -777,7 +777,7 @@ const formatQty=(amount,unit)=>{
 };
 const ingredientCatalog=preview=>preview?demoIngredients:state.ingredients;
 const recipeBook=preview=>preview?demoRecipes:state.recipes;
-const canEditRecipes=()=>isPartner()&&activeTier()==="Pro";
+const canEditRecipes=()=>isPartner();
 function forecastProducts(preview=false){
  return preview?products:[...products,...state.offers.filter(offer=>!offer.closed)];
 }
@@ -802,13 +802,14 @@ function demandForecast(outletId,horizon,preview=false){
  });
 }
 function forecastScope(){
- const scope=[combinedScope,...demoOutlets].find(outlet=>outlet.id===state.analysisOutlet);
+ const multi=state.page==="materialsPreview"||activeTier()==="Pro";
+ const scope=[combinedScope,...demoOutlets].find(outlet=>outlet.id===(multi?state.analysisOutlet:demoOutlets[0].id));
  const outlets=scope.id==="all"?demoOutlets:[scope];
  return {scope,outlets};
 }
 function forecastHeader(title,description,scope){
- return '<section class="analytic-intro"><div><div class="eyebrow">Analitik Pro</div><h2>'+title+'</h2><p>'+description+'</p></div><span class="analytic-sample">Data simulasi</span></section>'+
-  '<div class="analysis-filters">'+outletFilter(scope)+'<label class="field">Horizon prediksi<select id="forecast-horizon">'+
+ return '<section class="analytic-intro"><div><div class="eyebrow">'+(state.page==="dashboard"&&activeTier()!=="Pro"?"Analitik outlet":"Analitik Pro")+'</div><h2>'+title+'</h2><p>'+description+'</p></div><span class="analytic-sample">Data simulasi</span></section>'+
+  '<div class="analysis-filters">'+(state.page==="materialsPreview"||activeTier()==="Pro"?outletFilter(scope):"")+'<label class="field">Horizon prediksi<select id="forecast-horizon">'+
   forecastPeriods.map(days=>'<option value="'+days+'" '+(state.forecastHorizon===days?"selected":"")+'>'+days+' hari ke depan</option>').join("")+'</select></label></div>';
 }
 function demandForecastPage(){
@@ -875,7 +876,7 @@ function ingredientResults(preview){
 }
 function readOnlyRecipes(){
  const list=forecastProducts(true);
- return '<section class="analysis-card"><h3>Resep demo per paket</h3><p>Di paket Pro, penjual menentukan sendiri bahan dan takaran untuk setiap produk atau paket.</p>'+
+ return '<section class="analysis-card"><h3>Resep demo per paket</h3><p>Setelah daftar sebagai mitra, penjual menentukan sendiri bahan dan takaran untuk setiap produk atau paket.</p>'+
   '<div class="table-scroll" tabindex="0" aria-label="Resep demo"><table class="stock-table"><thead><tr><th scope="col">Bahan</th>'+
   list.map(item=>'<th scope="col">'+escape(item.name)+'</th>').join("")+'</tr></thead><tbody>'+
   demoIngredients.map(ingredient=>'<tr><th scope="row">'+escape(ingredient.name)+'</th>'+list.map(item=>{
@@ -924,8 +925,8 @@ function ingredientForecastPage(preview=false){
  return '<div class="analytics">'+forecastHeader("Analitik Bahan Baku","Prediksi kebutuhan, tenggat restok, dan perkiraan biaya belanja per outlet.",scope)+
   '<div class="analysis-filters"><label class="field">Skenario permintaan<select id="material-scenario">'+Object.entries(materialScenarios).map(([value,name])=>
    '<option value="'+value+'" '+(value===state.materialScenario?"selected":"")+'>'+name+'</option>').join("")+'</select></label></div>'+
-  (preview?'<section class="analysis-card material-preview-note"><h3>Pratinjau paket Pro</h3><p>Coba ubah outlet, horizon, atau skenario dengan data contoh. Di Pro, kamu menentukan sendiri bahan dan takaran tiap produk, lalu mengisi stok dan harga bahan.</p>'+
-    action("Lihat paket Pro",isPartner()?"dash:Paket dan Langganan":"preview-plan:Pro","quiet")+'</section>':"")+
+  (preview?'<section class="analysis-card material-preview-note"><h3>Pratinjau paket Pro</h3><p>Coba ubah outlet, horizon, atau skenario dengan data contoh. Setelah daftar sebagai mitra, kamu menentukan sendiri bahan dan takaran tiap produk, lalu mengisi stok dan harga bahan.</p>'+
+    action("Daftar sebagai mitra","register-merchant","quiet")+'</section>':"")+
   '<div id="ingredient-results" class="analytics">'+ingredientResults(preview)+'</div>'+
   (preview?readOnlyRecipes():recipeEditor()+ingredientCatalogEditor())+
   (!preview?'<section class="analysis-card"><h3>Perbarui stok dan harga</h3><p>Isi stok yang tersedia dan, jika ada, harga beli per satuan beli.</p><form class="field-list" data-form="ingredient-stock">'+
@@ -938,7 +939,7 @@ function materialsFiltersAvailable(){
  return state.page==="materialsPreview"||(isPartner()&&(activeTier()==="Pro"||state.dash==="Analitik Bahan Baku"));
 }
 function saveMaterialInputs(form){
- if(!isPartner()||activeTier()!=="Pro"||!form.checkValidity())return;
+ if(!isPartner()||!form.checkValidity())return;
  for(const outlet of forecastScope().outlets){
   state.ingredientStock[outlet.id]=Object.fromEntries(state.ingredients.map(ingredient=>[
    ingredient.id,Math.round(form.elements[outlet.id+"-"+ingredient.id].valueAsNumber*unitInfo[ingredient.unit].factor)
@@ -1202,7 +1203,7 @@ function dashboardContent(){
   if(state.dash==="Lintas Outlet")return outletsPage();
   if(state.dash==="Prediksi Permintaan")return demandForecastPage();
  }
- if(state.dash==="Analitik Bahan Baku")return ingredientForecastPage(activeTier()!=="Pro");
+ if(state.dash==="Analitik Bahan Baku")return ingredientForecastPage(!isPartner());
  if(state.dash==="Keuangan")return financePage();
  if(state.dash==="Laporan Email")return reportsPage();
  if(state.dash==="Paket dan Langganan")return plansPage();
