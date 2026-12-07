@@ -231,6 +231,7 @@ h1,h2,h3{font-weight:700;letter-spacing:-.025em;line-height:1.15}
 .warn-hint{color:#8a4a00;font-size:.82rem;font-weight:600}
 #resep-produk,#daftar-bahan,#stok-harga{scroll-margin-top:100px}
 @media(max-width:760px){.live-summary{top:62px}}
+.dash>*{min-width:0}.dashnav{overflow-x:auto}
 </style>
 </head>
 <body>
@@ -261,11 +262,34 @@ const products = [
  {id:2,name:"Paket Pastry Cokelat",shop:"Roti Sore Jatinangor",price:25000,stock:4,time:"17.00–19.00",contents:"Dua pastry isi cokelat",image:"chocolate"},
  {id:3,name:"Paket Cinnamon Roll",shop:"Dapur Pagi",price:28000,stock:2,time:"16.30–18.30",contents:"Dua cinnamon roll dengan glasir",image:"cinnamon"}
 ];
+const stockTypes={produksi:{label:"Catat produksi",sign:1},langsung:{label:"Terjual langsung",sign:-1},buang:{label:"Terbuang atau rusak",sign:-1},penawaran:{label:"Ditawarkan di Pangriva",sign:-1},kembali:{label:"Kembali dari penawaran",sign:1}};
+const wasteReasons=["Kedaluwarsa","Rusak atau cacat","Retur pembeli","Tidak laku sampai tutup"];
+function dayKey(offset){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta"}).format(new Date(Date.now()-offset*864e5));}
+function dayLabel(key){
+ const text=new Date(key+"T12:00:00+07:00").toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",timeZone:"Asia/Jakarta"});
+ return key===dayKey(0)?"Hari ini, "+text:text;
+}
+function seedStockLog(){
+ const log=[];let id=1;
+ const add=(date,outlet,pid,type,qty,reason="")=>{if(qty>0)log.push({id:id++,date,outlet,pid,type,qty,reason,used:{}});};
+ const plan={jatinangor:{1:14,2:10,3:8},kampus:{1:9,2:7}};
+ for(let back=7;back>=1;back--){
+  for(const [outlet,items] of Object.entries(plan))for(const [key,base] of Object.entries(items)){
+   const pid=Number(key),made=base+(back*pid)%3,wasted=(back+pid)%3;
+   add(dayKey(back),outlet,pid,"produksi",made);
+   add(dayKey(back),outlet,pid,"langsung",made-wasted);
+   add(dayKey(back),outlet,pid,"buang",wasted,wasteReasons[(back+pid)%4]);
+  }
+ }
+ [[1,12,6],[2,8,6],[3,6,6]].forEach(([pid,made,sold])=>{add(dayKey(0),"jatinangor",pid,"produksi",made);add(dayKey(0),"jatinangor",pid,"langsung",sold);});
+ [[1,10,7],[2,8,6]].forEach(([pid,made,sold])=>{add(dayKey(0),"kampus",pid,"produksi",made);add(dayKey(0),"kampus",pid,"langsung",sold);});
+ return log;
+}
 function createState(){
  return {period:7,analysisProduct:0,ingredients:demoIngredients.map(item=>({...item})),recipes:structuredClone(demoRecipes),manualDemand:{},ingredientSeq:0,customProducts:[],removedProducts:[],productSeq:0,businessName:"",businessPlace:"",liveNote:"",analysisOutlet:"all",forecastHorizon:1,ingredientStock:{},ingredientPrices:{},materialScenario:"expected",recommendation:null,stockDraft:null,
   page:"welcome",role:"",selectedRole:"",authMode:"register",checkoutAfterLogin:false,product:1,quantity:1,
   city:"Jatinangor",query:"",...initialCheckout,orders:[],order:null,sampleOrder:demoPartnerOrder(),
-  dash:"Ringkasan",stock:8,offers:[],subscription:null,trial:false,trialUsed:false,
+  dash:"Ringkasan",stockLog:seedStockLog(),stockSeq:1000,stockDate:dayKey(0),stockOutlet:"jatinangor",stockForm:{product:1,type:"produksi"},stockNote:"",offerDraft:null,offers:[],subscription:null,trial:false,trialUsed:false,
   merchantStartedAt:merchantStart(),billingSelection:{Growth:1,Pro:1},requestedTier:"",
   reportSettings:{recipient:"",sendAt:"",enabled:false}};
 }
@@ -414,10 +438,15 @@ function detail(){
   action(stock?"Pesan sekarang":label,"start-checkout","",stock?"":"disabled")+'</div></article></div>'+productTransparency(item)+reviewSection(item));
 }
 function offerPage(){
+ const open=stockProducts().map(item=>({item,left:stockRow(dayKey(0),"jatinangor",item.id).left})).filter(entry=>entry.left>0);
+ const draft=state.offerDraft?open.find(entry=>entry.item.id===state.offerDraft.pid):null;
+ const chosen=draft||open[0];
  return '<section class="panel"><h2>Buat penawaran surplus</h2><p>Tanggal menggunakan waktu Jakarta. Informasi batch akan tampil bagi pembeli.</p>'+
-  '<form class="field-list" data-form="offer"><label class="field">Nama paket<input name="name" maxlength="65" required placeholder="Paket Pastry Sore"></label>'+
+  (open.length?"":'<p class="notice">Belum ada sisa stok hari ini. Catat produksi di menu Stok lebih dulu.</p>')+
+  '<form class="field-list" data-form="offer"><label class="field">Produk sumber stok<select name="source">'+open.map(entry=>'<option value="'+entry.item.id+'" '+(chosen&&entry.item.id===chosen.item.id?"selected":"")+'>'+escape(entry.item.name)+' (sisa '+entry.left+')</option>').join("")+'</select></label>'+
+  '<label class="field">Nama paket<input name="name" maxlength="65" required placeholder="Paket Pastry Sore" value="'+(draft?escape(draft.item.name):"")+'"></label>'+
   '<label class="field">Isi paket<input name="contents" maxlength="140" required placeholder="Jenis produk dan jumlah per paket"></label>'+
-  '<div class="field-pair"><label class="field">Jumlah paket<input name="quantity" type="number" min="1" max="'+state.stock+'" required value="1"></label>'+
+  '<div class="field-pair"><label class="field">Jumlah paket<input name="quantity" type="number" min="1" required value="'+(draft?draft.left:1)+'"></label>'+
   '<label class="field">Harga paket<input name="price" type="number" min="1" value="30000" required></label></div>'+
   '<label class="field">Komposisi<textarea name="ingredients" required maxlength="650" placeholder="Cantumkan bahan yang digunakan"></textarea></label>'+
   '<label class="field">Bentuk kemasan<input name="packaging" required maxlength="140" placeholder="Contoh: kotak kertas dengan segel"></label>'+
@@ -428,7 +457,7 @@ function offerPage(){
   '<fieldset class="certificate-fields"><legend>Sertifikasi opsional</legend><p class="compact">Cantumkan bukti jika tersedia. Kolom ini boleh dikosongkan.</p>'+
   '<label class="field">Jenis atau nomor sertifikat<input name="certificateName" maxlength="110" placeholder="Halal atau sertifikat lainnya"></label>'+
   '<label class="field">Tautan bukti sertifikasi<input name="certificateUrl" type="url" maxlength="300" placeholder="https://…"></label></fieldset>'+
-  '<button class="btn" type="submit" '+(state.stock===0?"disabled":"")+'>Tayangkan penawaran demo</button><p class="compact" role="status"></p></form></section>'+
+  '<button class="btn" type="submit" '+(open.length?"":"disabled")+'>Tayangkan penawaran demo</button><p class="compact" role="status"></p></form></section>'+
   '<section class="panel"><h2>Penawaran sesi ini</h2>'+(state.offers.length?state.offers.map(offer=>'<div class="data-row"><div><strong>'+escape(offer.name)+'</strong>'+
   '<p class="compact">'+available(offer)+' dari '+offer.stock+' paket tersedia · '+rupiah(offer.price)+' · '+(offer.closed?"Ditutup":batchIsAvailable(offer)?"Aktif":"Kedaluwarsa")+'</p></div>'+
   (!offer.closed?action("Tutup penawaran","close-offer:"+offer.id,"ghost"):"")+'</div>').join(""):'<p>Belum ada penawaran yang ditayangkan.</p>')+'</section>';
@@ -440,7 +469,8 @@ function submitOffer(form){
  const [produced,bestBefore,expiry,discardAfter]=["produced","bestBefore","expiry","discardAfter"].map(key=>Date.parse(read(key)+"+07:00"));
  const certificateName=read("certificateName"),certificateUrl=read("certificateUrl");
  const status=form.querySelector('[role="status"]');
- if(!name||!contents||!ingredients||!packaging||!Number.isSafeInteger(quantity)||quantity<1||quantity>state.stock||!Number.isSafeInteger(price)||price<1){
+ const pid=Number(form.elements.source.value),left=stockRow(dayKey(0),"jatinangor",pid).left;
+ if(!name||!contents||!ingredients||!packaging||!Number.isSafeInteger(quantity)||quantity<1||quantity>left||!Number.isSafeInteger(price)||price<1){
   status.textContent="Lengkapi informasi produk dan periksa jumlah stok serta harga.";return;
  }
  if(![produced,bestBefore,expiry,discardAfter].every(Number.isFinite)||produced>Date.now()||produced>=bestBefore||bestBefore>expiry||expiry>discardAfter||expiry<=Date.now()){
@@ -449,10 +479,10 @@ function submitOffer(form){
  if(certificateUrl&&!certificateUrl.startsWith("https://")){
   status.textContent="Gunakan tautan bukti yang diawali https://.";return;
  }
- state.offers.push({id:100+state.offers.length,name,contents,stock:quantity,price,shop:demoOutlets[0].name,
+ const offerId=100+state.offers.length;state.offers.push({id:offerId,pid,name,contents,stock:quantity,price,shop:demoOutlets[0].name,
   time:"Pada jam operasional outlet",image:"hero",closed:false,
   batch:{ingredients,packaging,produced,bestBefore,expiry,discardAfter,certificateName,certificateUrl}});
- state.stock-=quantity;
+ state.stockLog.push({id:++state.stockSeq,date:dayKey(0),outlet:"jatinangor",pid,type:"penawaran",qty:quantity,reason:"",used:{},offerId});state.offerDraft=null;
  render();announce("Penawaran dan informasi batch tampil di katalog demo.");
 }
 function roleChoice(){
@@ -735,7 +765,7 @@ function reportsPage(){
   (settings.enabled?action("Jeda pengiriman","pause-report","ghost"):"")+'</div></form>'+
   '<p class="notice">'+(settings.enabled?"Jadwal demo aktif setiap hari pukul "+escape(settings.sendAt)+" WIB. ":"Jadwal demo belum aktif. ")+'Prototipe menampilkan pratinjau email tanpa mengirim pesan.</p></section>'+
   '<section class="analysis-card report-preview"><h3>Pratinjau isi email</h3><p>Subjek · Ringkasan harian Roti Sore Jatinangor</p><p>Kepada · '+escape(settings.recipient||"laporan@example.com")+'</p>'+
-  '<div class="analytic-metrics">'+[["Pesanan outlet",sales.length],["Penjualan bersih",rupiah(net)],["Stok tersedia",state.stock+" paket"]].map(([name,value])=>'<div class="metric"><span>'+name+'</span><strong>'+value+'</strong></div>').join("")+'</div>'+
+  '<div class="analytic-metrics">'+[["Pesanan outlet",sales.length],["Penjualan bersih",rupiah(net)],["Stok tersedia",surplusStock()+" paket"]].map(([name,value])=>'<div class="metric"><span>'+name+'</span><strong>'+value+'</strong></div>').join("")+'</div>'+
   '<p class="compact">Ringkasan mengambil transaksi dan stok contoh dari dasbor sesi ini.</p></section></div>';
 }
 function analyticsSocialProof(){
@@ -1285,10 +1315,103 @@ function financePage(){
   orders.map(order=>'<tr><th scope="row">'+order.reference+'</th><td>'+fulfillmentStatus(order)+'</td><td>'+rupiah(order.amounts.subtotal)+'</td><td>'+rupiah(order.amounts.discount)+'</td><td>'+rupiah(order.amounts.subtotal-order.amounts.discount)+'</td></tr>').join("")+
   '</tbody><tfoot><tr><th scope="row" colspan="2">Total</th><td>'+rupiah(gross)+'</td><td>'+rupiah(discounts)+'</td><td>'+rupiah(net)+'</td></tr></tfoot></table></div></section></div>';
 }
-function dashboardContent(){
- if(state.dash==="Stok"){
-  return '<section class="panel"><h2>Stok harian</h2><p>Paket Pastry Sore</p><form class="field-list" data-form="stock"><label class="field">Stok masuk<input name="stock" type="number" min="0" step="1" value="'+state.stock+'" required></label><div class="actions"><button type="submit" class="btn">Simpan catatan demo</button>'+action("Buat penawaran dari stok","dash:Penawaran","ghost")+'</div></form>'+(state.stockDraft&&activeTier()!=="Starter"?'<aside class="stock-draft"><strong>Rencana stok besok</strong><p>'+products.find(item=>item.id===state.stockDraft.id).name+' · '+state.stockDraft.target+' paket</p><p>'+state.stockDraft.outlet+'</p>'+link("Hapus rencana","clear-advice")+'</aside>':"")+'</section>';
+const stockProducts=()=>[...products,...state.customProducts].filter(item=>!state.removedProducts.includes(item.id));
+function stockRow(date,outlet,pid){
+ const row={opening:0,produksi:0,langsung:0,buang:0,penawaran:0,kembali:0};
+ for(const entry of state.stockLog){
+  if(entry.outlet!==outlet||entry.pid!==pid)continue;
+  if(entry.date<date)row.opening+=stockTypes[entry.type].sign*entry.qty;
+  else if(entry.date===date)row[entry.type]+=entry.qty;
  }
+ row.left=row.opening+row.produksi+row.kembali-row.langsung-row.buang-row.penawaran;
+ return row;
+}
+const surplusStock=()=>stockProducts().reduce((total,item)=>total+Math.max(stockRow(dayKey(0),"jatinangor",item.id).left,0),0);
+const stockOutletId=()=>activeTier()==="Pro"?state.stockOutlet:"jatinangor";
+function stockPage(){
+ const tier=activeTier(),today=dayKey(0);
+ if(tier==="Starter")state.stockDate=today;
+ const outlet=stockOutletId(),outletName=demoOutlets.find(item=>item.id===outlet).name;
+ const date=state.stockDate,isToday=date===today,canOffer=isToday&&outlet==="jatinangor";
+ const list=stockProducts();
+ const rows=list.map(item=>({item,row:stockRow(date,outlet,item.id)}));
+ const sum=key=>rows.reduce((total,entry)=>total+entry.row[key],0);
+ const made=sum("produksi"),sold=sum("langsung"),waste=sum("buang");
+ const left=rows.reduce((total,entry)=>total+Math.max(entry.row.left,0),0);
+ const percent=(part,whole)=>whole>0?Math.round(part/whole*100):0;
+ const dates=[...Array(tier==="Starter"?1:7).keys()].map(dayKey);
+ const nameOf=pid=>{const found=[...products,...state.customProducts].find(item=>item.id===pid);return escape(found?found.name:"Produk");};
+ const form=list.some(item=>item.id===state.stockForm.product)?state.stockForm:{product:list[0]?.id,type:state.stockForm.type};
+ const entries=state.stockLog.filter(entry=>entry.date===date&&entry.outlet===outlet&&list.some(item=>item.id===entry.pid)).slice().reverse();
+ const hint=form.type==="produksi"?(tier==="Starter"?"Pengurangan stok bahan otomatis tersedia di paket Growth ke atas.":"Stok bahan baku berkurang otomatis sesuai resep produk."):"";
+ let out='<section class="panel"><h2>Stok harian</h2><p>Catat produksi, penjualan langsung, dan makanan terbuang untuk tiap produk. Sisa dihitung otomatis dan bisa langsung dijadikan penawaran.</p>'+
+  '<div class="analysis-filters"><label class="field">Tanggal<select id="stock-date">'+dates.map(key=>'<option value="'+key+'" '+(key===date?"selected":"")+'>'+dayLabel(key)+'</option>').join("")+'</select></label>'+
+  (tier==="Pro"?'<label class="field">Outlet<select id="stock-outlet">'+demoOutlets.map(item=>'<option value="'+item.id+'" '+(item.id===outlet?"selected":"")+'>'+item.name+'</option>').join("")+'</select></label>':'<p class="compact">Outlet: '+outletName+'</p>')+'</div>'+
+  '<div class="analytic-metrics">'+[["Diproduksi",made+" paket"],["Terjual langsung",sold+" paket"],["Terbuang",waste+" paket ("+percent(waste,made)+"%)"],["Sisa",left+" paket"]].map(([label,value])=>'<div class="metric"><span>'+label+'</span><strong>'+value+'</strong></div>').join("")+'</div>'+
+  '<div class="table-scroll" tabindex="0" aria-label="Stok harian per produk"><table class="stock-table"><thead><tr><th scope="col">Produk</th><th scope="col">Stok awal</th><th scope="col">Produksi</th><th scope="col">Terjual langsung</th><th scope="col">Terbuang</th><th scope="col">Ditawarkan</th><th scope="col">Sisa</th><th scope="col">Aksi</th></tr></thead><tbody>'+
+  (rows.length?rows.map(({item,row})=>'<tr><th scope="row">'+escape(item.name)+'</th><td>'+row.opening+'</td><td>'+row.produksi+'</td><td>'+row.langsung+'</td><td>'+row.buang+'</td><td>'+(row.penawaran-row.kembali)+'</td><td><strong>'+row.left+'</strong></td><td>'+(canOffer&&row.left>0?action("Jadikan penawaran","stock-offer:"+item.id,"ghost"):"")+'</td></tr>').join(""):'<tr><td colspan="8">Belum ada produk aktif.</td></tr>')+
+  '</tbody></table></div></section>';
+ if(isToday){
+  out+='<section class="panel"><h3>Catat stok</h3><form class="field-list" data-form="stock-entry"><div class="field-pair"><label class="field">Produk<select id="stock-form-product" name="product">'+list.map(item=>'<option value="'+item.id+'" '+(item.id===form.product?"selected":"")+'>'+escape(item.name)+'</option>').join("")+'</select></label>'+
+   '<label class="field">Aksi<select id="stock-form-type" name="type">'+["produksi","langsung","buang"].map(key=>'<option value="'+key+'" '+(key===form.type?"selected":"")+'>'+stockTypes[key].label+'</option>').join("")+'</select></label></div>'+
+   '<div class="field-pair"><label class="field">Jumlah paket<input id="stock-qty" name="qty" type="number" min="1" step="1" required></label>'+
+   (form.type==="buang"?'<label class="field">Alasan<select id="stock-reason" name="reason" required><option value="">Pilih alasan</option>'+wasteReasons.map(reason=>'<option>'+reason+'</option>').join("")+'</select></label>':"")+'</div>'+
+   (hint?'<p class="compact">'+hint+'</p>':"")+'<div class="actions"><button type="submit" class="btn" '+(list.length?"":"disabled")+'>Simpan catatan</button>'+action("Buat penawaran","dash:Penawaran","ghost")+'</div><p class="compact" role="status">'+escape(state.stockNote)+'</p></form></section>';
+ }else out+='<p class="notice">Tanggal sebelumnya hanya bisa dilihat. Pencatatan dilakukan pada hari berjalan.</p>';
+ out+='<section class="panel"><h3>Catatan '+(isToday?"hari ini":"pada tanggal ini")+'</h3>'+(entries.length?entries.map(entry=>'<div class="data-row"><div><strong>'+stockTypes[entry.type].label+' · '+nameOf(entry.pid)+' · '+entry.qty+' paket</strong>'+
+   (entry.reason?'<p class="compact">Alasan: '+escape(entry.reason)+'</p>':"")+
+   (Object.keys(entry.used||{}).length?'<p class="compact">Bahan terpakai: '+Object.entries(entry.used).map(([id,amount])=>{const ing=state.ingredients.find(x=>x.id===id);return ing?escape(ing.name)+" "+formatQty(amount,ing.unit):"";}).filter(Boolean).join(", ")+'</p>':"")+'</div>'+
+   (isToday&&["produksi","langsung","buang"].includes(entry.type)?action("Batalkan","stock-undo:"+entry.id,"ghost"):"")+'</div>').join(""):'<p>Belum ada catatan.</p>')+'</section>';
+ if(tier==="Starter"){
+  out+='<section class="panel"><h3>Riwayat harian</h3><p>Riwayat dan tren sisa per hari tersedia di paket Growth ke atas.</p><div class="actions">'+action("Lihat paket","dash:Paket dan Langganan","quiet")+'</div></section>';
+ }else{
+  const history=[...Array(7).keys()].map(dayKey).map(key=>{
+   const day={made:0,sold:0,waste:0};
+   for(const entry of state.stockLog)if(entry.date===key&&entry.outlet===outlet&&list.some(item=>item.id===entry.pid)){
+    if(entry.type==="produksi")day.made+=entry.qty;else if(entry.type==="langsung")day.sold+=entry.qty;else if(entry.type==="buang")day.waste+=entry.qty;
+   }
+   return {key,...day};
+  });
+  out+='<section class="panel"><h3>Riwayat 7 hari terakhir</h3><p>Data simulasi untuk '+outletName+'.</p><div class="table-scroll" tabindex="0" aria-label="Riwayat stok harian"><table class="stock-table"><thead><tr><th scope="col">Tanggal</th><th scope="col">Diproduksi</th><th scope="col">Terjual langsung</th><th scope="col">Terbuang</th><th scope="col">Persen terbuang</th></tr></thead><tbody>'+
+   history.map(day=>'<tr><th scope="row">'+dayLabel(day.key)+'</th><td>'+day.made+'</td><td>'+day.sold+'</td><td>'+day.waste+'</td><td>'+percent(day.waste,day.made)+'%</td></tr>').join("")+'</tbody></table></div></section>';
+  if(state.stockDraft)out+='<aside class="stock-draft"><strong>Rencana stok besok</strong><p>'+products.find(item=>item.id===state.stockDraft.id).name+' · '+state.stockDraft.target+' paket</p><p>'+state.stockDraft.outlet+'</p>'+link("Hapus rencana","clear-advice")+'</aside>';
+ }
+ return out;
+}
+function addStockEntry(form){
+ if(!isPartner()||state.stockDate!==dayKey(0))return;
+ const outlet=stockOutletId(),outletItem=demoOutlets.find(item=>item.id===outlet);
+ const pid=Number(form.elements.product.value),type=form.elements.type.value;
+ const qtyInput=form.elements.qty,qty=qtyInput.valueAsNumber;
+ if(!stockProducts().some(item=>item.id===pid)||!["produksi","langsung","buang"].includes(type))return;
+ const left=stockRow(dayKey(0),outlet,pid).left;
+ if(type!=="produksi"&&left<1){fieldError(qtyInput,"Produk ini tidak punya sisa untuk dicatat.");return;}
+ if(!Number.isInteger(qty)||qty<1||qty>(type==="produksi"?10000:left)){fieldError(qtyInput,type==="produksi"?"Isi bilangan bulat 1 sampai 10.000.":"Isi bilangan bulat 1 sampai "+left+" (sisa saat ini).");return;}
+ const reason=type==="buang"?form.elements.reason.value:"";
+ if(type==="buang"&&!wasteReasons.includes(reason)){fieldError(form.elements.reason,"Pilih alasan makanan terbuang.");return;}
+ const entry={id:++state.stockSeq,date:dayKey(0),outlet,pid,type,qty,reason,used:{}};
+ let note=stockTypes[type].label+" dicatat.";
+ if(type==="produksi"){
+  if(!canEditRecipes())note+=" Pengurangan stok bahan otomatis tersedia di paket Growth ke atas.";
+  else{
+   for(const line of state.recipes[pid]||[]){
+    const ingredient=state.ingredients.find(item=>item.id===line.ingredientId);
+    if(!ingredient)continue;
+    const current=ingredientStock(outletItem,ingredient),used=Math.min(current,line.qty*qty);
+    entry.used[ingredient.id]=(entry.used[ingredient.id]||0)+used;
+    if(!state.ingredientStock[outlet])state.ingredientStock[outlet]={};
+    state.ingredientStock[outlet][ingredient.id]=current-used;
+   }
+   const parts=Object.entries(entry.used).map(([id,amount])=>{const ing=state.ingredients.find(x=>x.id===id);return ing?ing.name+" "+formatQty(amount,ing.unit):"";}).filter(Boolean);
+   note+=parts.length?" Stok bahan berkurang: "+parts.join(", ")+".":" Produk ini belum punya resep, stok bahan tidak berubah.";
+  }
+ }
+ state.stockLog.push(entry);
+ state.stockForm={product:pid,type};state.stockNote=note;
+ render();announce(note);
+}
+function dashboardContent(){
+ if(state.dash==="Stok")return stockPage();
  if(state.dash==="Penawaran")return offerPage();
  if(state.dash==="Pesanan")return merchantOrdersPage();
  if(state.dash==="Analitik")return activeTier()==="Starter"?starterOverview():analyticsPage();
@@ -1300,7 +1423,7 @@ function dashboardContent(){
  if(state.dash==="Keuangan")return financePage();
  if(state.dash==="Laporan Email")return reportsPage();
  if(state.dash==="Paket dan Langganan")return plansPage();
- return '<div class="metrics"><div class="metric">Stok surplus<strong>'+state.stock+' paket</strong></div><div class="metric">Penawaran aktif<strong>'+state.offers.filter(offer=>!offer.closed).length+'</strong></div><div class="metric">Paket langganan<strong>'+tierLabel()+'</strong></div></div><section class="section panel"><h2>Aktivitas outlet</h2><p>Catat stok, tayangkan surplus, dan siapkan pesanan yang masuk.</p><div class="actions" style="margin-top:12px">'+tierFeatures[activeTier()].buttons.map(([label,cmd],i)=>action(label,cmd,i?"quiet":"")).join("")+action("Lihat pesanan","dash:Pesanan","ghost")+'</div></section>';
+ return '<div class="metrics"><div class="metric">Stok surplus<strong>'+surplusStock()+' paket</strong></div><div class="metric">Penawaran aktif<strong>'+state.offers.filter(offer=>!offer.closed).length+'</strong></div><div class="metric">Paket langganan<strong>'+tierLabel()+'</strong></div></div><section class="section panel"><h2>Aktivitas outlet</h2><p>Catat stok, tayangkan surplus, dan siapkan pesanan yang masuk.</p><div class="actions" style="margin-top:12px">'+tierFeatures[activeTier()].buttons.map(([label,cmd],i)=>action(label,cmd,i?"quiet":"")).join("")+action("Lihat pesanan","dash:Pesanan","ghost")+'</div></section>';
 }
 function dashboard(){
  const tabs=activeTier()==="Pro"?[...dashTabs,"Lintas Outlet","Prediksi Permintaan"]:dashTabs;
@@ -1371,6 +1494,28 @@ function runAction(command){
    state.stockDraft=state.recommendation;
    document.querySelector("#recommendation").close();
    runAction("dash:Stok");announce("Rencana besok disimpan untuk sesi demo.");break;
+  case "stock-offer":{
+   if(!isPartner())return;
+   const pid=Number(value),left=stockRow(dayKey(0),"jatinangor",pid).left;
+   if(left<1)break;
+   state.offerDraft={pid,qty:left};runAction("dash:Penawaran");break;
+  }
+  case "stock-undo":{
+   const entry=state.stockLog.find(item=>item.id===Number(value));
+   if(!isPartner()||!entry||entry.date!==dayKey(0)||!["produksi","langsung","buang"].includes(entry.type))break;
+   if(entry.type==="produksi"&&stockRow(entry.date,entry.outlet,entry.pid).left<entry.qty){announce("Tidak bisa dibatalkan: stok hasil produksi ini sudah terpakai.");break;}
+   const outletItem=demoOutlets.find(item=>item.id===entry.outlet);
+   let restored=false;
+   for(const [ingredientId,amount] of Object.entries(entry.used||{})){
+    const ingredient=state.ingredients.find(item=>item.id===ingredientId);
+    if(!ingredient||!outletItem)continue;
+    if(!state.ingredientStock[entry.outlet])state.ingredientStock[entry.outlet]={};
+    state.ingredientStock[entry.outlet][ingredientId]=ingredientStock(outletItem,ingredient)+amount;restored=true;
+   }
+   state.stockLog=state.stockLog.filter(item=>item.id!==entry.id);
+   state.stockNote="Catatan dibatalkan"+(restored?" dan stok bahan dikembalikan":"")+".";
+   render();announce(state.stockNote);break;
+  }
   case "clear-advice":state.stockDraft=null;runAction("dash:Stok");break;
   case "recipe-add":{
    if(!canEditRecipes())return;
@@ -1433,7 +1578,7 @@ function runAction(command){
   case "delivery-arrived":merchantOrderAction(value,true);break;
   case "close-offer":{
    const offer=state.offers.find(item=>item.id===Number(value));
-   if(offer&&!offer.closed){state.stock+=available(offer);offer.closed=true;render();announce("Penawaran ditutup.");}
+   if(offer&&!offer.closed){const back=available(offer);if(back>0&&offer.pid)state.stockLog.push({id:++state.stockSeq,date:dayKey(0),outlet:"jatinangor",pid:offer.pid,type:"kembali",qty:back,reason:"",used:{}});offer.closed=true;render();announce("Penawaran ditutup.");}
    break;
   }
   case "export-analytics":if(activeTier()!=="Starter")exportAnalytics();break;
@@ -1508,6 +1653,20 @@ document.addEventListener("change",event=>{
   }
   render();document.getElementById(id).focus();return;
  }
+ if(id==="stock-date"&&isPartner()){
+  const allowed=[...Array(activeTier()==="Starter"?1:7).keys()].map(offset=>dayKey(offset));
+  if(allowed.includes(value)){state.stockDate=value;state.stockNote="";render();document.getElementById(id).focus();}
+  return;
+ }
+ if(id==="stock-outlet"&&isPartner()&&activeTier()==="Pro"){
+  if(demoOutlets.some(item=>item.id===value)){state.stockOutlet=value;state.stockNote="";render();document.getElementById(id).focus();}
+  return;
+ }
+ if((id==="stock-form-product"||id==="stock-form-type")&&isPartner()){
+  const f=document.querySelector('[data-form="stock-entry"]');
+  state.stockForm={product:Number(f.elements.product.value),type:f.elements.type.value};
+  render();document.getElementById(id).focus();return;
+ }
  if(id==="material-scenario"&&materialsFiltersAvailable()&&Object.hasOwn(materialScenarios,value)){
   state.materialScenario=value;render();document.getElementById(id).focus();return;
  }
@@ -1551,7 +1710,7 @@ document.addEventListener("submit",event=>{
   case "ingredient-stock":saveMaterialInputs(form);break;
   case "ingredient-add":addIngredient(form);break;
   case "product-add":addProduct(form);break;
-  case "stock":state.stock=Number(form.elements.stock.value);render();announce("Catatan stok diperbarui untuk sesi ini.");break;
+  case "stock-entry":addStockEntry(form);break;
   case "offer":if(isPartner())submitOffer(form);break;
 
  }
