@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f7f7ef">
-<meta name="description" content="Pangriva, prototipe pemesanan makanan surplus dan pengelolaan stok mitra.">
+<meta name="theme-color" content="#f7f9fa">
+<meta name="description" content="Pangriva, prototipe marketplace makanan surplus dan analitik stok serta bahan baku untuk bakery dan kedai.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<title>Pangriva | Makanan enak, jangan disia-siakan</title>
+<title>Pangriva | Nilai pangan, berlanjut</title>
 <style>
-:root{--green:#0c5739;--deep:#133a2b;--ink:#172720;--muted:#526459;--paper:#f8f7ef;--white:#fffefa;--line:#dedfd4;--soft:#eaf0e4;--peach:#f2ad92;--rust:#964729;--radius:22px}
+:root{--green:#0c5739;--deep:#0f3f2c;--ink:#111726;--muted:#4f5d57;--paper:#f7f9fa;--white:#ffffff;--line:#dfe6e2;--soft:#e8f1ec;--peach:#f4a283;--rust:#a8451f;--terra:#e77954;--radius:22px}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.49}a{color:inherit}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.1;letter-spacing:-.045em}h1{font-size:clamp(2.4rem,5vw,5rem)}h2{font-size:clamp(1.8rem,3.4vw,3rem)}h3{font-size:1.25rem}p{color:var(--muted)}:focus-visible{outline:3px solid #b55134;outline-offset:4px}
 .wrap{width:min(1232px,calc(100% - 72px));margin-inline:auto}.top{border-bottom:1px solid var(--line);background:var(--paper)}.top .wrap{height:74px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{border:0;background:none;color:var(--green);display:inline-flex;align-items:center;gap:9px;font-size:1.53rem;font-weight:850;letter-spacing:-.07em;padding:0}.mark{width:31px;height:31px;display:grid;place-items:center;background:var(--green);border-radius:10px;color:white;flex:none}.mark svg{width:22px;height:22px}.top-nav,.actions,.row,.chips{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.top-nav{justify-content:center;gap:18px}.top-nav button,.link{border:0;background:none;padding:7px 3px;color:var(--green);font-weight:680}.top-nav button{color:var(--muted)}.top-nav button[aria-current]{color:var(--green);text-decoration:underline;text-underline-offset:6px}
 .btn{min-height:46px;border:1px solid transparent;border-radius:11px;padding:10px 17px;background:var(--green);color:white;font-weight:720;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;line-height:1.25}.btn:hover:not(:disabled){filter:brightness(.93)}.btn.ghost{background:transparent;border-color:var(--line);color:var(--deep)}.btn.light{background:var(--white);color:var(--green)}.btn.quiet{background:var(--soft);color:var(--green)}.btn.wide{width:100%}.icon{width:20px;height:20px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -149,6 +149,72 @@ main{min-height:72vh}.page{padding-block:34px 64px}.hero{display:grid;grid-templ
 .restock-stack p{font-size:.89rem}
 .material-field{margin-top:9px}
 .material-preview-note .btn{margin-top:9px}
+
+/* ===== Penyegaran tampilan: palet dan huruf mengikuti deck (hijau tua #0C5739, terracotta #E77954, Poppins/Inter) ===== */
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+h1,h2,h3,.brand,.price,.metric strong,.subscription-quote strong,.stock-preview-value,.step-no{font-family:Poppins,Inter,ui-sans-serif,system-ui,sans-serif}
+h1,h2,h3{font-weight:700;letter-spacing:-.025em;line-height:1.15}
+.top{position:sticky;top:0;z-index:5;background:#f7f9facc;backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px)}
+.top-nav button[aria-current]{text-decoration-color:var(--terra);text-decoration-thickness:2px}
+.btn{border-radius:12px;transition:transform .15s,box-shadow .15s,filter .15s}
+.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 14px -6px #0c573966}
+.btn.light{color:var(--green)}
+.btn.quiet{background:var(--soft)}
+.hero{background:radial-gradient(120% 140% at 0% 0%,#116b46 0%,#0c5739 45%,#0f3f2c 100%);box-shadow:0 20px 40px -24px #0f3f2c99}
+.hero h1 em{color:#f6b79e}
+.hero .btn.light{background:#fff;color:var(--green)}
+.tagline-pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 13px;background:#e779541f;border:1px solid #e7795480;color:#ffd6c4;font-size:.84rem;font-weight:650;letter-spacing:.01em}
+.tagline-pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--terra)}
+.card,.analysis-card,.panel,.metric,.subscription-card,.step{box-shadow:0 1px 2px #11172608,0 10px 24px -14px #11172622}
+.product{transition:transform .2s,box-shadow .2s}
+.product:hover{transform:translateY(-3px);box-shadow:0 14px 28px -14px #11172633}
+.badge.stock{background:#fde3d8;color:#8a3416}
+.price{color:var(--green)}
+.eyebrow{color:var(--terra)}
+.hero .eyebrow,.analytic-intro .eyebrow{color:#ffc4ad}
+.analytic-intro{background:radial-gradient(120% 160% at 0% 0%,#116b46 0%,#0c5739 50%,#0f3f2c 100%)}
+.analytic-sample{color:#ffd0bd}
+.subscription-featured{border-color:#e7795466;box-shadow:inset 0 4px var(--terra),0 10px 24px -14px #11172622}
+.subscription-features li::before{color:var(--terra)}
+.chart-sold{background:var(--green)}
+.chart-legend i{background:var(--green)}
+.home-analytics{background:linear-gradient(180deg,#eaf3ee,#f1f7f4);border-color:#cfe2d8}
+.home-analytics .eyebrow{color:var(--green)}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.step{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:18px 18px 20px;display:grid;gap:8px;align-content:start}
+.step-no{width:36px;height:36px;border-radius:50%;background:var(--terra);color:#fff;display:grid;place-items:center;font-weight:700}
+.step h3{font-size:1.1rem}
+.step p{font-size:.93rem}
+.footer .wrap{gap:10px}
+/* ===== Resep dan bahan baku ===== */
+.recipe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px;margin-top:14px}
+.recipe-card{border:1px solid var(--line);border-radius:16px;padding:6px 14px 14px;background:var(--white);margin:0;min-width:0}
+.recipe-card legend{font-weight:700;padding:0 8px;font-family:Poppins,Inter,sans-serif}
+.recipe-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:10px}
+.recipe-row .btn{min-height:46px;padding:8px 12px}
+.recipe-actions{margin-top:12px}
+.recipe-demand{margin-top:12px}
+.ingredient-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.ingredient-list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:end;background:var(--soft);padding:10px 12px;border-radius:12px}
+.ingredient-list .badge{background:var(--white);margin-bottom:10px}
+.ingredient-list .btn{min-height:46px}
+.ingredient-add{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.4fr) auto;gap:10px;align-items:end;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.ingredient-add .btn{min-height:46px}
+@media(max-width:690px){
+ .steps{grid-template-columns:1fr}
+ .recipe-row{grid-template-columns:1fr 1fr}
+ .recipe-row .btn{grid-column:1/-1}
+ .ingredient-list li{grid-template-columns:1fr auto}
+ .ingredient-list .badge{grid-column:1;justify-self:start;margin-bottom:0}
+ .ingredient-add{grid-template-columns:1fr}
+}
+
+.role-choice{margin:4px 0 2px;border:1px solid var(--line);border-radius:14px;padding:8px 12px 12px;display:grid;gap:8px;min-width:0}
+.role-choice legend{font-weight:700;padding:0 6px}
+.role-choice label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--white)}
+.role-choice label:has(input:checked){border-color:var(--green);background:var(--soft);box-shadow:inset 0 0 0 1px var(--green)}
+.role-choice input{margin-top:4px;accent-color:var(--green)}
+.role-choice small{display:block;color:var(--muted);font-weight:400}
 </style>
 </head>
 <body>
@@ -171,7 +237,7 @@ const symbols = {
 };
 const icon = name => '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">'+symbols[name]+'</svg>';
 const rupiah = value => new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(value).replace(/\s/g,"");
-const fee = 1000;
+const fee = 1500;
 const plans = [{name:"Starter",price:0},{name:"Growth",price:99000},{name:"Pro",price:249000}];
 const roles = [{name:"Pembeli",icon:"bag",description:"Pesan makanan surplus dan pilih ambil atau antar."},{name:"Mitra Usaha",icon:"shop",description:"Jual surplus dari produksi atau stok, kelola outlet, dan aktifkan paket analitik."}];
 const products = [
@@ -180,7 +246,7 @@ const products = [
  {id:3,name:"Paket Cinnamon Roll",shop:"Dapur Pagi",price:28000,stock:2,time:"16.30–18.30",contents:"Dua cinnamon roll dengan glasir",image:"cinnamon"}
 ];
 function createState(){
- return {period:7,analysisProduct:0,analysisOutlet:"all",forecastHorizon:1,ingredientStock:{},ingredientPrices:{},materialScenario:"expected",recommendation:null,stockDraft:null,
+ return {period:7,analysisProduct:0,ingredients:demoIngredients.map(item=>({...item})),recipes:structuredClone(demoRecipes),manualDemand:{},ingredientSeq:0,analysisOutlet:"all",forecastHorizon:1,ingredientStock:{},ingredientPrices:{},materialScenario:"expected",recommendation:null,stockDraft:null,
   page:"welcome",role:"",selectedRole:"",authMode:"register",checkoutAfterLogin:false,product:1,quantity:1,
   city:"Jatinangor",query:"",...initialCheckout,orders:[],order:null,sampleOrder:demoPartnerOrder(),
   dash:"Ringkasan",stock:8,offers:[],subscription:null,trial:false,trialUsed:false,
@@ -214,7 +280,7 @@ function welcome(){
   .map(item=>({item,advice:stockAdvice(item,days.length,scope)}))
   .sort((first,second)=>(second.advice.usual-second.advice.target)-(first.advice.usual-first.advice.target))[0];
  return page(
-  '<section class="hero home-hero"><div class="hero-copy">'+
+  '<section class="hero home-hero"><div class="hero-copy"><span class="tagline-pill">Nilai pangan, berlanjut.</span>'+
    '<h1>Jual makanan surplus. <em>Rencanakan stok besok.</em></h1>'+
    '<p>Pesan makanan surplus untuk diambil atau diantar. Untuk bakery dan kedai, Pangriva membantu membaca pola penjualan dan menentukan berapa stok yang perlu disiapkan.</p>'+
    '<div class="actions">'+action("Lihat katalog","catalog","light")+action("Lihat analitik stok","merchant-info","ghost")+'</div>'+
@@ -231,17 +297,22 @@ function welcome(){
    '<div class="home-analytics-features">'+
     '<article><h3>Pantau stok terjual dan tersisa</h3><p>Lihat produk yang cepat habis dan mana yang sering tersisa.</p></article>'+
     '<article><h3>Dapatkan rekomendasi stok</h3><p>Gunakan pola penjualan untuk menentukan jumlah paket yang perlu disiapkan besok.</p></article>'+
-    '<article><h3>Analitik Bahan Baku</h3><p>Bandingkan outlet, cari bahan yang hampir habis, dan susun anggaran belanja.</p>'+action("Coba Analitik Bahan Baku","materialsPreview","quiet")+'</article>'+
+    '<article><h3>Analitik Bahan Baku</h3><p>Atur sendiri bahan dan takaran tiap produk, cari bahan yang hampir habis, dan susun anggaran belanja.</p>'+action("Coba Analitik Bahan Baku","materialsPreview","quiet")+'</article>'+
    '</div></section>'+plansPage(true)+
-  '<section class="section"><div class="section-head"><div><h2>Surplus hari ini</h2><p>Penawaran contoh dari outlet di Jatinangor.</p></div>'+
+  howItWorks()+'<section class="section"><div class="section-head"><div><h2>Surplus hari ini</h2><p>Penawaran contoh dari outlet di Jatinangor.</p></div>'+
   action("Lihat semua","catalog","ghost")+'</div><div class="product-grid">'+catalogItems().map(productCard).join("")+'</div></section>'
  );
+}
+function howItWorks(){
+ const steps=[["Cek penawaran","Lihat stok, kondisi produk, dan jam ambil dari outlet terdekat."],["Pesan dan bayar","Pilih paket, lalu selesaikan pembayaran digital di aplikasi."],["Ambil di outlet","Tunjukkan kode pesanan ke mitra. Pengantaran tersedia sebagai layanan tambahan."]];
+ return '<section class="section"><div class="section-head"><div><h2>Cara kerja untuk pembeli</h2><p>Harga produk ditetapkan mitra. Biaya admin '+rupiah(fee)+' per pesanan selesai.</p></div></div><ol class="steps">'+
+  steps.map(([title,text],index)=>'<li class="step"><span class="step-no">'+(index+1)+'</span><h3>'+title+'</h3><p>'+text+'</p></li>').join("")+'</ol></section>';
 }
 function shell(){
  const tabs = isPartner() ? [["Dasbor mitra","dashboard","shop"]] : [["Katalog","catalog","home"],["Pesanan","orders","bag"],["Akun","account","user"]];
  const nav = mobile => tabs.map(([label,cmd,symbol])=>'<button type="button" data-action="'+cmd+'" '+(state.page===cmd?'aria-current="page"':'')+'>'+(mobile?icon(symbol):"")+label+'</button>').join("");
  document.querySelector("#header").innerHTML='<div class="wrap">'+brand+'<nav class="top-nav" aria-label="Navigasi utama">'+nav(false)+'</nav><div class="actions">'+(state.role?action("Keluar","logout","ghost"):action("Masuk","login","ghost")+action("Daftar","register"))+'</div></div>';
- document.querySelector("#footer").innerHTML='<div class="wrap">'+brand+'<span>Prototipe Pangriva · Transaksi simulasi</span></div>';
+ document.querySelector("#footer").innerHTML='<div class="wrap">'+brand+'<span>Nilai pangan, berlanjut. · Prototipe Pangriva · Transaksi simulasi</span></div>';
  document.querySelector("#mobile").innerHTML=['catalog','product','checkout','orders','order','account','city'].includes(state.page)?'<nav class="mobile-nav" aria-label="Navigasi ponsel">'+nav(true)+'</nav>':"";
 }
 function catalogProducts(){
@@ -250,7 +321,7 @@ function catalogProducts(){
  return found.length?'<div class="product-grid">'+found.map(productCard).join("")+'</div>':'<div class="empty"><h3>Penawaran belum ditemukan</h3><p>Coba nama produk atau outlet lain.</p></div>';
 }
 function catalog(){
- return page('<div class="page-head"><div><h1>Surplus di dekatmu</h1><p>Pilih paket yang cocok dengan jadwal ambilmu.</p></div>'+action(icon("pin")+state.city,"city","ghost")+'</div>'+(state.city==="Jatinangor"?'<div class="toolbar"><label class="search">'+icon("search")+'<input aria-label="Cari produk atau outlet" placeholder="Cari produk atau outlet" id="search" value="'+escape(state.query)+'"></label></div><div id="products">'+catalogProducts()+'</div>':'<div class="empty"><h3>Belum ada outlet aktif di '+state.city+'</h3><p>Pilih Jatinangor untuk mencoba katalog demo.</p>'+action("Pilih Jatinangor","set-city:Jatinangor")+'</div>'));
+ return page('<div class="page-head"><div><h1>Surplus di dekatmu</h1><p>Pilih paket yang cocok dengan jadwal ambilmu.</p></div>'+action(icon("pin")+state.city,"city","ghost")+'</div>'+(state.city==="Jatinangor"?'<div class="toolbar"><label class="search">'+icon("search")+'<input aria-label="Cari produk atau outlet" placeholder="Cari produk atau outlet" id="search" value="'+escape(state.query)+'"></label></div><div id="products">'+catalogProducts()+'</div>':'<div class="empty"><h3>Belum ada outlet aktif di '+state.city+'</h3><p>Pemesanan baru dibuka setelah ada mitra yang siap. Minat pengguna hanya dicatat dengan persetujuan. Pilih Jatinangor untuk mencoba katalog demo.</p>'+action("Pilih Jatinangor","set-city:Jatinangor")+'</div>'));
 }
 function city(){
  return page('<div class="center">'+back("Kembali ke katalog","catalog")+'<section class="panel"><h1 style="font-size:2rem">Pilih lokasi</h1><div class="field-list">'+["Jatinangor","Bandung","Jakarta"].map(place=>action(icon("pin")+place,"set-city:"+place,place===state.city?"quiet":"ghost")).join("")+'</div></section></div>');
@@ -368,13 +439,18 @@ function submitOffer(form){
  state.stock-=quantity;
  render();announce("Penawaran dan informasi batch tampil di katalog demo.");
 }
+function roleChoice(){
+ if(state.checkoutAfterLogin)return "";
+ const current=state.selectedRole||"Pembeli";
+ return '<fieldset class="role-choice"><legend>'+(state.page==="registerForm"?"Daftar sebagai":"Masuk sebagai")+'</legend>'+roles.map(role=>'<label><input type="radio" name="role" value="'+role.name+'" '+(current===role.name?"checked":"")+'><span><strong>'+role.name+'</strong><small>'+role.description+'</small></span></label>').join("")+'</fieldset>';
+}
 function auth(){
  const isRegister=state.page==="registerForm",recovery=state.page==="recover";
  const title=recovery?"Pulihkan akses":isRegister?"Buat akun":"Masuk ke Pangriva";
- return page('<div class="center">'+back("Kembali",isRegister?"roles":recovery?"login":state.checkoutAfterLogin?"cancel-login":"welcome")+'<section class="panel auth"><img class="auth-brand" src="'+brandImage+'" alt="Pangriva"><h1>'+title+'</h1><p>'+ (isRegister?'Peran yang dipilih: <strong>'+state.selectedRole+'</strong>. ':'')+'Formulir demo. Kolom boleh dikosongkan dan isian dibuang saat kamu lanjut.</p><form data-form="'+(recovery?"recover":isRegister?"register":"login")+'" autocomplete="off" novalidate>'+(isRegister?'<label class="field">Nama<input placeholder="Contoh: Nama demo"></label>':'')+'<label class="field">Email atau nomor ponsel<input inputmode="email" placeholder="contoh@pangriva.demo"></label>'+(!recovery?'<label class="field">Kata sandi<input type="password" placeholder="Kata sandi demo" autocomplete="off"></label>':'')+(!recovery&&!isRegister?link("Lupa kata sandi?","recover"):"")+'<button type="submit" class="btn wide">'+(recovery?"Simulasikan pemulihan":isRegister?"Buat akun":"Masuk")+'</button></form><p class="auth-foot">'+(recovery?link("Kembali ke Masuk","login"):isRegister?link("Ubah peran","roles")+" · "+link("Sudah punya akun? Masuk","login"):link("Belum punya akun? Daftar","register"))+'</p></section></div>');
+ return page('<div class="center">'+back("Kembali",recovery?"login":state.checkoutAfterLogin?"cancel-login":"welcome")+'<section class="panel auth"><img class="auth-brand" src="'+brandImage+'" alt="Pangriva"><h1>'+title+'</h1><p>Formulir demo. Kolom boleh dikosongkan dan isian dibuang saat kamu lanjut.</p><form data-form="'+(recovery?"recover":isRegister?"register":"login")+'" autocomplete="off" novalidate>'+(isRegister?'<label class="field">Nama<input placeholder="Contoh: Nama demo"></label>':'')+'<label class="field">Email atau nomor ponsel<input inputmode="email" placeholder="contoh@pangriva.demo"></label>'+(!recovery?'<label class="field">Kata sandi<input type="password" placeholder="Kata sandi demo" autocomplete="off"></label>':'')+(!recovery&&!isRegister?link("Lupa kata sandi?","recover"):"")+(!recovery?roleChoice():"")+'<button type="submit" class="btn wide">'+(recovery?"Simulasikan pemulihan":isRegister?"Buat akun":"Masuk")+'</button></form><p class="auth-foot">'+(recovery?link("Kembali ke Masuk","login"):isRegister?link("Sudah punya akun? Masuk","login"):link("Belum punya akun? Daftar","register"))+'</p></section></div>');
 }
 function pickRole(){
- return page('<div class="center">'+back("Kembali",state.authMode==="login"?"login":"welcome")+'<section class="panel auth"><h1>Pilih peran</h1><p>Pilih cara kamu ingin menggunakan Pangriva.</p><div class="role-list">'+roles.map(role=>'<button type="button" class="role" data-action="role:'+role.name+'" aria-pressed="'+(state.selectedRole===role.name)+'"><span class="mark">'+icon(role.icon)+'</span><span><strong>'+role.name+'</strong><small>'+role.description+'</small></span>'+(state.selectedRole===role.name?'<span aria-hidden="true">✓</span>':'')+'</button>').join("")+'</div>'+action("Lanjutkan","continue-role","wide",state.selectedRole?"":"disabled")+'</section></div>');
+ return page('<div class="center">'+back("Kembali",state.authMode==="login"?"login":"welcome")+'<section class="panel auth"><h1>Pilih peran</h1><p>Pilih cara kamu ingin menggunakan Pangriva.</p><div class="role-list">'+roles.map(role=>'<button type="button" class="role" data-action="role:'+role.name+'" aria-pressed="'+(state.selectedRole===role.name)+'"><span class="mark">'+icon(role.icon)+'</span><span><strong>'+role.name+'</strong><small>'+role.description+'</small></span>'+(state.selectedRole===role.name?'<span aria-hidden="true">✓</span>':'')+'</button>').join("")+'</div></section></div>');
 }
 const deliveryCouriers=[
  {id:"gojek",name:"Gojek",fee:10000},
@@ -442,7 +518,7 @@ function paymentAmounts(product,quantity,fulfillment,promoCode,courier){
 }
 function paymentSummary(amounts){
  const {subtotal,discount,delivery,deliveryDiscount,platform,total}=amounts;
- const rows=[["Harga produk",rupiah(subtotal)],["Ongkir",rupiah(delivery)],["Biaya platform",rupiah(platform)]];
+ const rows=[["Harga produk",rupiah(subtotal)],["Ongkir",rupiah(delivery)],["Biaya admin",rupiah(platform)]];
  if(discount)rows.splice(1,0,["Voucher produk","−"+rupiah(discount)]);
  if(deliveryDiscount)rows.splice(rows.length-1,0,["Voucher ongkir","−"+rupiah(deliveryDiscount)]);
  return '<div class="bill">'+rows.map(([label,value])=>'<div><span>'+label+'</span><strong>'+value+'</strong></div>').join("")+
@@ -546,19 +622,19 @@ const activeTier=()=>state.trial?"Growth":state.subscription?.endsAt>Date.now()?
 const tierLabel=()=>state.trial?"Growth · Uji coba 7 hari":activeTier();
 const tierFeatures={
  Starter:{
-  title:"Mulai kelola penjualan satu outlet",copy:"Catat stok, tayangkan surplus, dan pantau pendapatan outlet.",
+  title:"Mulai kelola penjualan satu outlet",copy:"Catat stok dan penjualan, tayangkan surplus di marketplace, dan pantau pendapatan satu outlet.",
   buttons:[["Catat stok","dash:Stok"],["Lihat keuangan","dash:Keuangan"]],
-  features:[["Stok Harian","Catat jumlah paket yang tersedia dan gunakan stok untuk membuat penawaran."],["Etalase Surplus","Tayangkan paket, atur harga, dan kelola pesanan serta kode promo."],["Ringkasan Keuangan","Lihat penjualan kotor, diskon, dan pendapatan bersih per transaksi."]]
+  features:[["Pencatatan Stok dan Penjualan","Catat jumlah paket yang tersedia dan gunakan stok untuk membuat penawaran."],["Etalase Surplus di Marketplace","Tayangkan paket, atur harga, dan kelola pesanan serta kode promo."],["Dasbor Dasar","Lihat penjualan kotor, diskon, dan pendapatan bersih per transaksi."],["Riwayat 30 hari","Riwayat penjualan dan sisa tersimpan 30 hari untuk 1 outlet."]]
  },
  Growth:{
-  title:"Kelola stok dengan analitik satu outlet",copy:"Gunakan riwayat penjualan untuk mengenali surplus dan menyiapkan stok besok.",
+  title:"Kelola stok dengan analitik satu outlet",copy:"Gunakan riwayat penjualan untuk mengenali surplus dan menyiapkan stok besok di satu outlet.",
   buttons:[["Buka analitik stok","dash:Analitik"],["Lihat ringkasan keuangan","dash:Keuangan"]],
-  features:[["Semua fitur Starter","Tetap gunakan etalase, pencatatan stok, dan dasbor keuangan."],["Radar Surplus","Temukan produk dengan tingkat sisa tertinggi pada periode yang dipilih."],["Kalender Surplus","Lihat hari dengan proporsi sisa tertinggi sebagai bahan pertimbangan jadwal promo."],["Tren Penjualan","Telusuri data terjual dan tersisa per produk selama 7, 14, atau 30 hari."],["Rekomendasi Stok","Lihat saran jumlah paket, alasan hitungannya, dan simpan rencana stok."],["Ekspor Laporan Stok","Unduh rincian analitik untuk olah data lanjutan."],["Laporan harian dikirim ke email","Ringkasan pesanan, penjualan bersih, dan stok pada jam pilihanmu."]]
+  features:[["Semua fitur Starter","Tetap gunakan etalase, pencatatan stok, dan dasbor keuangan."],["Radar Surplus","Temukan produk dengan tingkat sisa tertinggi pada periode yang dipilih."],["Kalender Surplus","Lihat hari dengan proporsi sisa tertinggi sebagai bahan pertimbangan jadwal promo."],["Tren Penjualan","Telusuri data terjual dan tersisa per produk selama 7, 14, atau 30 hari."],["Rekomendasi Stok","Lihat saran jumlah paket, alasan hitungannya, dan simpan rencana stok."],["Laporan Unduhan","Unduh rincian analitik untuk olah data lanjutan."],["Laporan harian dikirim ke email","Ringkasan pesanan, penjualan bersih, dan stok pada jam pilihanmu."],["Riwayat 12 bulan","Riwayat penjualan dan sisa tersimpan 12 bulan untuk 1 outlet."]]
  },
  Pro:{
-  title:"Rencanakan stok dan bahan baku lintas outlet",copy:"Bandingkan outlet dan ubah prediksi permintaan menjadi daftar kebutuhan bahan.",
-  buttons:[["Prediksi bahan baku","dash:Analitik Bahan Baku"],["Bandingkan outlet","dash:Lintas Outlet"]],
-  features:[["Semua fitur Growth","Akses tren, radar surplus, rekomendasi stok, ekspor, dan laporan harian via email."],["Analitik Lintas Outlet","Lihat performa per outlet dan gabungan jaringan."],["Prediksi Permintaan","Perkirakan paket terjual untuk 1, 3, atau 7 hari dari pola penjualan pada hari yang sama."],["Analitik Bahan Baku","Uji skenario permintaan, lihat perkiraan kapan stok habis, dan hitung kebutuhan, prioritas restok, serta biaya belanja."],["Rencana Belanja Bahan","Masukkan stok bahan per outlet untuk mengetahui jumlah yang masih perlu dibeli."]]
+  title:"Rencanakan stok dan bahan baku lintas outlet",copy:"Bandingkan hingga 5 outlet dan ubah prediksi permintaan menjadi daftar kebutuhan bahan sesuai resep yang kamu atur.",
+  buttons:[["Atur resep dan bahan","dash:Analitik Bahan Baku"],["Bandingkan outlet","dash:Lintas Outlet"]],
+  features:[["Semua fitur Growth","Akses tren, radar surplus, rekomendasi stok, laporan unduhan, dan laporan harian via email."],["Hingga 5 outlet","Kelola maksimal 5 outlet dalam satu akun."],["Analitik Lintas Outlet","Lihat performa per outlet dan gabungan jaringan."],["Prediksi Permintaan (tahap 2)","Perkirakan paket terjual untuk 1, 3, atau 7 hari dari pola penjualan pada hari yang sama."],["Resep per Produk","Tentukan sendiri bahan dan takaran tiap produk atau paket, termasuk produk baru."],["Analitik Bahan Baku","Uji skenario permintaan, lihat perkiraan kapan stok habis, dan hitung kebutuhan, prioritas restok, serta biaya belanja."],["Rencana Belanja Bahan","Masukkan stok dan harga bahan per outlet untuk mengetahui jumlah yang masih perlu dibeli."],["Dukungan prioritas","Bantuan prioritas untuk pendampingan dan kendala operasional."]]
  }
 };
 const introductoryKey="pangriva-demo-merchant-start";
@@ -681,25 +757,48 @@ function starterOverview(){
  return '<div class="analytics"><section class="analysis-card"><h3>Ringkasan 7 hari terakhir</h3><p>Data simulasi untuk satu outlet.</p><div class="analytic-metrics tier-feature">'+[["Paket tersedia",total.available],["Paket terjual",total.sold],["Paket tersisa",total.left]].map(([label,value])=>'<div class="metric"><span>'+label+'</span><strong>'+value+'</strong></div>').join("")+'</div></section><section class="analysis-card"><h3>Analitik dan rekomendasi stok</h3><p>Growth membuka Radar Surplus dan Rekomendasi Stok. Pro menambahkan prediksi permintaan, bahan baku, dan analitik lintas outlet.</p><div class="actions tier-feature">'+action(state.trialUsed?"Lihat paket Growth":"Coba Growth gratis 7 hari",state.trialUsed?"dash:Paket dan Langganan":"trial")+'</div></section></div>';
 }
 const forecastPeriods=[1,3,7];
-const ingredients=[
- {id:"flour",name:"Tepung terigu",grams:[180,160,170],demoStock:[2200,1500]},
- {id:"butter",name:"Mentega",grams:[90,75,60],demoStock:[1100,800]},
- {id:"chocolate",name:"Cokelat",grams:[35,60,0],demoStock:[850,400]},
- {id:"sugar",name:"Gula",grams:[30,25,45],demoStock:[650,500]}
+const unitInfo={g:{base:"g",buy:"kg",factor:1000},ml:{base:"ml",buy:"liter",factor:1000},pcs:{base:"pcs",buy:"pcs",factor:1}};
+const unitChoices=[["g","Gram (stok dan harga per kg)"],["ml","Mililiter (stok dan harga per liter)"],["pcs","Butir atau buah (stok dan harga per pcs)"]];
+const demoIngredients=[
+ {id:"flour",name:"Tepung terigu",unit:"g",demoStock:[2200,1500]},
+ {id:"butter",name:"Mentega",unit:"g",demoStock:[1100,800]},
+ {id:"chocolate",name:"Cokelat",unit:"g",demoStock:[850,400]},
+ {id:"sugar",name:"Gula",unit:"g",demoStock:[650,500]}
 ];
-const kilograms=grams=>new Intl.NumberFormat("id-ID",{maximumFractionDigits:3}).format(grams/1000)+" kg";
-function demandForecast(outletId,horizon){
- return products.map(item=>{
+const demoRecipes={
+ 1:[{ingredientId:"flour",qty:180},{ingredientId:"butter",qty:90},{ingredientId:"chocolate",qty:35},{ingredientId:"sugar",qty:30}],
+ 2:[{ingredientId:"flour",qty:160},{ingredientId:"butter",qty:75},{ingredientId:"chocolate",qty:60},{ingredientId:"sugar",qty:25}],
+ 3:[{ingredientId:"flour",qty:170},{ingredientId:"butter",qty:60},{ingredientId:"sugar",qty:45}]
+};
+const hasSalesHistory=item=>demoDemand.some(row=>row.id===item.id);
+const formatQty=(amount,unit)=>{
+ const info=unitInfo[unit]||unitInfo.g;
+ return new Intl.NumberFormat("id-ID",{maximumFractionDigits:3}).format(amount/info.factor)+" "+info.buy;
+};
+const ingredientCatalog=preview=>preview?demoIngredients:state.ingredients;
+const recipeBook=preview=>preview?demoRecipes:state.recipes;
+const canEditRecipes=()=>isPartner()&&activeTier()==="Pro";
+function forecastProducts(preview=false){
+ return preview?products:[...products,...state.offers.filter(offer=>!offer.closed)];
+}
+function demandForecast(outletId,horizon,preview=false){
+ const outletName=demoOutlets.find(outlet=>outlet.id===outletId)?.name;
+ return forecastProducts(preview).map(item=>{
   const range={expected:0,low:0,high:0};
-  for(let offset=0;offset<horizon;offset++){
-   const weekday=weekDays[(recentDemoDays.length+5+offset)%7];
-   const counts=recentDemoDays.filter(day=>day.name===weekday)
-    .map(day=>outletSales(day,outletId).find(row=>row.id===item.id).sold);
-   range.expected+=Math.round(counts.reduce((total,value)=>total+value,0)/counts.length);
-   range.low+=Math.min(...counts);
-   range.high+=Math.max(...counts);
+  if(hasSalesHistory(item)){
+   for(let offset=0;offset<horizon;offset++){
+    const weekday=weekDays[(recentDemoDays.length+5+offset)%7];
+    const counts=recentDemoDays.filter(day=>day.name===weekday)
+     .map(day=>outletSales(day,outletId).find(row=>row.id===item.id).sold);
+    range.expected+=Math.round(counts.reduce((total,value)=>total+value,0)/counts.length);
+    range.low+=Math.min(...counts);
+    range.high+=Math.max(...counts);
+   }
+  }else if(item.shop===outletName){
+   const total=(state.manualDemand[item.id]??0)*horizon;
+   range.expected=total;range.low=total;range.high=total;
   }
-  return {...item,...range};
+  return {...item,...range,manual:!hasSalesHistory(item)};
  });
 }
 function forecastScope(){
@@ -715,13 +814,10 @@ function forecastHeader(title,description,scope){
 function demandForecastPage(){
  const {scope,outlets}=forecastScope();
  const forecasts=outlets.map(outlet=>demandForecast(outlet.id,state.forecastHorizon));
- const rows=products.map((item,index)=>{
-  const outletRows=forecasts.map(rows=>rows[index]);
-  return {name:item.name,...forecastTotals(outletRows)};
- });
- const row=(name,{expected,low,high})=>'<tr><th scope="row">'+name+'</th><td>'+expected+'</td><td>'+low+'–'+high+'</td></tr>';
- return '<div class="analytics">'+forecastHeader("Prediksi Permintaan","Perkiraan paket terjual untuk menyiapkan stok berikutnya.",scope)+
-  '<section class="analysis-card"><h3>Proyeksi penjualan per produk</h3><p>Prediksi memakai rata-rata terjual pada hari yang sama dari 30 hari data demo. Rentang menunjukkan hasil jika penjualan mengikuti angka terendah atau tertinggi yang pernah tercatat untuk hari tersebut.</p>'+
+ const rows=forecasts[0].map((item,index)=>({name:item.name+(item.manual?" (estimasi manual)":""),...forecastTotals(forecasts.map(list=>list[index]))}));
+ const row=(name,{expected,low,high})=>'<tr><th scope="row">'+escape(name)+'</th><td>'+expected+'</td><td>'+low+'–'+high+'</td></tr>';
+ return '<div class="analytics">'+forecastHeader("Prediksi Permintaan","Perkiraan paket terjual untuk menyiapkan stok berikutnya. Fitur ini termasuk tahap 2 Pangriva dan angkanya simulasi.",scope)+
+  '<section class="analysis-card"><h3>Proyeksi penjualan per produk</h3><p>Prediksi memakai rata-rata terjual pada hari yang sama dari 30 hari data demo. Rentang menunjukkan hasil jika penjualan mengikuti angka terendah atau tertinggi yang pernah tercatat untuk hari tersebut. Produk baru tanpa riwayat memakai perkiraan harian yang kamu isi di Analitik Bahan Baku.</p>'+
   '<div class="table-scroll" tabindex="0" aria-label="Prediksi paket terjual"><table class="stock-table"><thead><tr><th scope="col">Produk</th><th scope="col">Prediksi paket</th><th scope="col">Rentang paket</th></tr></thead><tbody>'+
   rows.map(entry=>row(entry.name,entry)).join("")+'</tbody><tfoot>'+row("Total",forecastTotals(rows))+'</tfoot></table></div>'+
   '<div class="actions tier-feature">'+action("Hitung kebutuhan bahan baku","dash:Analitik Bahan Baku","quiet")+'</div></section></div>';
@@ -730,53 +826,110 @@ function forecastTotals(rows){
  return rows.reduce((total,row)=>({expected:total.expected+row.expected,low:total.low+row.low,high:total.high+row.high}),{expected:0,low:0,high:0});
 }
 function ingredientStock(outlet,ingredient){
- return state.ingredientStock[outlet.id]?.[ingredient.id]??ingredient.demoStock[demoOutlets.indexOf(outlet)];
+ return state.ingredientStock[outlet.id]?.[ingredient.id]??(ingredient.demoStock?.[demoOutlets.indexOf(outlet)]??0);
 }
 function ingredientNeeds(outlet,scenario,preview=false){
- const forecast=demandForecast(outlet.id,state.forecastHorizon);
- return ingredients.map(ingredient=>{
-  const need=forecast.reduce((sum,item,index)=>sum+item[scenario]*ingredient.grams[index],0);
-  const stock=preview?ingredient.demoStock[demoOutlets.indexOf(outlet)]:ingredientStock(outlet,ingredient);
+ const forecast=demandForecast(outlet.id,state.forecastHorizon,preview);
+ const book=recipeBook(preview);
+ return ingredientCatalog(preview).map(ingredient=>{
+  const need=forecast.reduce((sum,item)=>{
+   const line=(book[item.id]||[]).find(entry=>entry.ingredientId===ingredient.id);
+   return sum+item[scenario]*(line?line.qty:0);
+  },0);
+  const stock=preview?(ingredient.demoStock?.[demoOutlets.indexOf(outlet)]??0):ingredientStock(outlet,ingredient);
   const buy=Math.max(need-stock,0);
   const runway=need?stock*state.forecastHorizon/need:Infinity;
   const rate=preview?null:state.ingredientPrices[outlet.id]?.[ingredient.id]??null;
-  return {ingredient,need,stock,buy,runway,unknown:buy>0&&rate===null,cost:rate===null?0:Math.round(buy*rate/1000)};
+  return {ingredient,need,stock,buy,runway,unknown:buy>0&&rate===null,cost:rate===null?0:Math.round(buy*rate/unitInfo[ingredient.unit].factor)};
  });
 }
 const materialScenarios={low:"Permintaan rendah",expected:"Perkiraan dasar",high:"Permintaan tinggi"};
 const runwayLabel=value=>Number.isFinite(value)?new Intl.NumberFormat("id-ID",{maximumFractionDigits:1}).format(value)+" hari":"—";
-function ingredientForecastPage(preview=false){
- const {scope,outlets}=forecastScope();
- const scenario=state.materialScenario;
- const requirements=outlets.map(outlet=>({outlet,rows:ingredientNeeds(outlet,scenario,preview)}));
- const totalsForIngredient=ingredients.map((ingredient,index)=>requirements.reduce((sum,entry)=>{
+function ingredientResults(preview){
+ const {outlets}=forecastScope();
+ const catalog=ingredientCatalog(preview);
+ if(!catalog.length)return '<section class="analysis-card"><h3>Belum ada bahan</h3><p>Tambahkan bahan di Daftar bahan, lalu isi resep tiap produk.</p></section>';
+ const requirements=outlets.map(outlet=>({outlet,rows:ingredientNeeds(outlet,state.materialScenario,preview)}));
+ const totalsForIngredient=catalog.map((ingredient,index)=>requirements.reduce((sum,entry)=>{
   const row=entry.rows[index];
   return {ingredient,need:sum.need+row.need,stock:sum.stock+row.stock,buy:sum.buy+row.buy,
    runway:Math.min(sum.runway,row.runway),cost:sum.cost+row.cost,unknown:sum.unknown||row.unknown};
  },{ingredient,need:0,stock:0,buy:0,runway:Infinity,cost:0,unknown:false}));
- const total=totalsForIngredient.reduce((sum,row)=>({need:sum.need+row.need,stock:sum.stock+row.stock,buy:sum.buy+row.buy,cost:sum.cost+row.cost,unknown:sum.unknown||row.unknown}),{need:0,stock:0,buy:0,cost:0,unknown:false});
+ const totalCost=totalsForIngredient.reduce((sum,row)=>sum+row.cost,0);
+ const costUnknown=totalsForIngredient.some(row=>row.unknown);
  const priority=requirements.flatMap(({outlet,rows})=>rows.filter(row=>row.buy>0).map(row=>({...row,outlet}))).sort((a,b)=>a.runway-b.runway);
- const ingredientRow=(name,row)=>'<tr><th scope="row">'+name+'</th><td>'+kilograms(row.need)+'</td><td>'+kilograms(row.stock)+'</td><td><strong>'+kilograms(row.buy)+'</strong></td><td>'+runwayLabel(row.runway)+'</td><td>'+(row.unknown?(row.cost?rupiah(row.cost)+" + belum lengkap":"Belum diisi"):rupiah(row.cost))+'</td></tr>';
+ const costText=row=>row.unknown?(row.cost?rupiah(row.cost)+" + belum lengkap":"Belum diisi"):rupiah(row.cost);
+ const ingredientRow=row=>'<tr><th scope="row">'+escape(row.ingredient.name)+'</th><td>'+formatQty(row.need,row.ingredient.unit)+'</td><td>'+formatQty(row.stock,row.ingredient.unit)+'</td><td><strong>'+formatQty(row.buy,row.ingredient.unit)+'</strong></td><td>'+runwayLabel(row.runway)+'</td><td>'+costText(row)+'</td></tr>';
+ return '<div class="analytic-metrics">'+[
+   ["Bahan dipantau",catalog.length+" bahan"],
+   ["Bahan perlu dibeli",totalsForIngredient.filter(row=>row.buy>0).length+" bahan"],
+   ["Prioritas restok",priority.length+" bahan per outlet"],
+   [costUnknown?"Perkiraan biaya sementara":"Perkiraan biaya belanja",costUnknown&&!totalCost?"Isi harga bahan":rupiah(totalCost)]
+  ].map(([name,value])=>'<div class="metric"><span>'+name+'</span><strong>'+value+'</strong></div>').join("")+'</div>'+
+  '<section class="analysis-card"><h3>Radar Restok</h3><p>Urutan dari stok yang diperkirakan habis paling cepat.</p>'+
+  (priority.length?'<ul class="restock-stack">'+priority.map(entry=>'<li><div><strong>'+escape(entry.ingredient.name)+'</strong><p>'+entry.outlet.name+'</p></div><div><strong>'+runwayLabel(entry.runway)+'</strong><p>Beli '+formatQty(entry.buy,entry.ingredient.unit)+'</p></div></li>').join("")+'</ul>':
+   '<p class="notice">Stok bahan mencukupi untuk skenario dan horizon pilihan.</p>')+'</section>'+
+  '<section class="analysis-card"><h3>Rencana Belanja Bahan</h3><p>Kebutuhan dihitung dari perkiraan jumlah paket dan '+(preview?'takaran resep demo':'resep yang kamu atur per produk')+'. Stok tersisa dinyatakan dalam hari berdasarkan perkiraan pemakaian. Dalam tampilan gabungan, umur stok menampilkan outlet yang stoknya paling cepat habis.</p>'+
+  '<div class="table-scroll" tabindex="0" aria-label="Rencana belanja bahan"><table class="stock-table"><thead><tr><th scope="col">Bahan</th><th scope="col">Kebutuhan</th><th scope="col">Stok</th><th scope="col">Perlu dibeli</th><th scope="col">Stok cukup</th><th scope="col">Biaya</th></tr></thead><tbody>'+
+  totalsForIngredient.map(ingredientRow).join("")+'</tbody><tfoot><tr><th scope="row" colspan="5">Total perkiraan biaya belanja</th><td>'+(costUnknown?(totalCost?rupiah(totalCost)+" + belum lengkap":"Belum diisi"):rupiah(totalCost))+'</td></tr></tfoot></table></div></section>';
+}
+function readOnlyRecipes(){
+ const list=forecastProducts(true);
+ return '<section class="analysis-card"><h3>Resep demo per paket</h3><p>Di paket Pro, penjual menentukan sendiri bahan dan takaran untuk setiap produk atau paket.</p>'+
+  '<div class="table-scroll" tabindex="0" aria-label="Resep demo"><table class="stock-table"><thead><tr><th scope="col">Bahan</th>'+
+  list.map(item=>'<th scope="col">'+escape(item.name)+'</th>').join("")+'</tr></thead><tbody>'+
+  demoIngredients.map(ingredient=>'<tr><th scope="row">'+escape(ingredient.name)+'</th>'+list.map(item=>{
+   const line=(demoRecipes[item.id]||[]).find(entry=>entry.ingredientId===ingredient.id);
+   return '<td>'+(line?line.qty+' '+unitInfo[ingredient.unit].base:"—")+'</td>';
+  }).join("")+'</tr>').join("")+'</tbody></table></div></section>';
+}
+function recipeEditor(){
+ const catalog=state.ingredients;
+ const cards=forecastProducts(false).map(item=>{
+  const lines=state.recipes[item.id]||[];
+  const rows=lines.map((line,index)=>{
+   const ingredient=catalog.find(entry=>entry.id===line.ingredientId);
+   const unit=ingredient?unitInfo[ingredient.unit].base:"g";
+   const key=item.id+"-"+index;
+   return '<div class="recipe-row"><label class="field">Bahan<select id="rs-'+key+'" data-recipe="ingredient" data-product="'+item.id+'" data-index="'+index+'">'+
+    catalog.map(entry=>'<option value="'+entry.id+'" '+(entry.id===line.ingredientId?"selected":"")+'>'+escape(entry.name)+'</option>').join("")+'</select></label>'+
+    '<label class="field">Per paket ('+unit+')<input id="rq-'+key+'" type="number" min="0" max="100000" step="any" inputmode="decimal" value="'+line.qty+'" data-recipe="qty" data-product="'+item.id+'" data-index="'+index+'"></label>'+
+    action("Hapus","recipe-del:"+key,"ghost",'aria-label="Hapus '+escape(ingredient?ingredient.name:"bahan")+' dari resep '+escape(item.name)+'"')+'</div>';
+  }).join("");
+  const demand=hasSalesHistory(item)?'<p class="compact">Perkiraan permintaan memakai riwayat penjualan outlet.</p>':
+   '<label class="field recipe-demand">Perkiraan paket terjual per hari<input id="md-'+item.id+'" type="number" min="0" max="1000" step="1" inputmode="numeric" value="'+(state.manualDemand[item.id]??0)+'" data-recipe="demand" data-product="'+item.id+'"></label><p class="compact">Produk baru belum punya riwayat penjualan, jadi perkiraan ini kamu isi sendiri.</p>';
+  return '<fieldset class="recipe-card"><legend>'+escape(item.name)+'</legend><p class="compact">'+escape(item.shop)+' · '+lines.length+' bahan</p>'+
+   (rows||'<p class="notice">Belum ada bahan. Tambahkan bahan untuk produk ini.</p>')+
+   '<div class="actions recipe-actions">'+action("Tambah bahan","recipe-add:"+item.id,"quiet",catalog.length&&lines.length<catalog.length?"":"disabled")+'</div>'+demand+'</fieldset>';
+ }).join("");
+ return '<section class="analysis-card" id="resep-produk"><h3>Resep per produk</h3><p>Tentukan sendiri bahan dan takaran untuk setiap produk atau paket. Takaran dihitung untuk satu paket. Setiap perubahan langsung dipakai pada hasil di atas.</p><div class="recipe-grid">'+cards+'</div></section>';
+}
+function ingredientCatalogEditor(){
+ const used=id=>Object.values(state.recipes).some(lines=>lines.some(line=>line.ingredientId===id));
+ return '<section class="analysis-card" id="daftar-bahan"><h3>Daftar bahan</h3><p>Bahan di sini bisa dipakai di resep produk mana pun. Bahan yang masih dipakai di resep tidak bisa dihapus.</p>'+
+  (state.ingredients.length?'<ul class="ingredient-list">'+state.ingredients.map(ingredient=>'<li><label class="field">Nama bahan<input id="in-'+ingredient.id+'" value="'+escape(ingredient.name)+'" maxlength="40" data-recipe="name" data-ingredient="'+ingredient.id+'"></label><span class="badge">'+unitInfo[ingredient.unit].base+' · per '+unitInfo[ingredient.unit].buy+'</span>'+
+   action("Hapus","ingredient-del:"+ingredient.id,"ghost",used(ingredient.id)?'disabled title="Masih dipakai di resep"':"")+'</li>').join("")+'</ul>':'<p class="notice">Belum ada bahan di daftar.</p>')+
+  '<form class="ingredient-add" data-form="ingredient-add"><label class="field">Bahan baru<input name="name" maxlength="40" required placeholder="Contoh: Telur"></label><label class="field">Satuan<select name="unit">'+
+  unitChoices.map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join("")+'</select></label><button class="btn quiet" type="submit">Tambah ke daftar</button></form></section>';
+}
+function ingredientForecastPage(preview=false){
+ const {scope,outlets}=forecastScope();
+ const catalog=ingredientCatalog(preview);
  const stockFields=outlets.map(outlet=>'<fieldset class="ingredient-outlet"><legend>'+outlet.name+'</legend>'+
-  ingredients.map(ingredient=>'<div class="field-pair material-field"><label class="field">'+ingredient.name+' (kg)<input name="'+outlet.id+'-'+ingredient.id+'" type="number" min="0" max="1000" step="0.001" required value="'+(ingredientStock(outlet,ingredient)/1000)+'"></label>'+
-  '<label class="field">Harga '+ingredient.name.toLowerCase()+' per kg<input name="price-'+outlet.id+'-'+ingredient.id+'" type="number" min="0" max="10000000" step="1" placeholder="Opsional" value="'+(state.ingredientPrices[outlet.id]?.[ingredient.id]??"")+'"></label></div>').join("")+'</fieldset>').join("");
+  catalog.map(ingredient=>{
+   const info=unitInfo[ingredient.unit];
+   return '<div class="field-pair material-field"><label class="field">'+escape(ingredient.name)+' ('+info.buy+')<input name="'+outlet.id+'-'+ingredient.id+'" type="number" min="0" max="100000" step="any" required value="'+(ingredientStock(outlet,ingredient)/info.factor)+'"></label>'+
+    '<label class="field">Harga '+escape(ingredient.name.toLowerCase())+' per '+info.buy+'<input name="price-'+outlet.id+'-'+ingredient.id+'" type="number" min="0" max="10000000" step="1" placeholder="Opsional" value="'+(state.ingredientPrices[outlet.id]?.[ingredient.id]??"")+'"></label></div>';
+  }).join("")+'</fieldset>').join("");
  return '<div class="analytics">'+forecastHeader("Analitik Bahan Baku","Prediksi kebutuhan, tenggat restok, dan perkiraan biaya belanja per outlet.",scope)+
   '<div class="analysis-filters"><label class="field">Skenario permintaan<select id="material-scenario">'+Object.entries(materialScenarios).map(([value,name])=>
-   '<option value="'+value+'" '+(value===scenario?"selected":"")+'>'+name+'</option>').join("")+'</select></label></div>'+
-  (preview?'<section class="analysis-card material-preview-note"><h3>Pratinjau paket Pro</h3><p>Coba ubah outlet, horizon, atau skenario dengan data contoh. Di Pro, kamu bisa mengisi stok dan harga bahan sendiri.</p>'+
+   '<option value="'+value+'" '+(value===state.materialScenario?"selected":"")+'>'+name+'</option>').join("")+'</select></label></div>'+
+  (preview?'<section class="analysis-card material-preview-note"><h3>Pratinjau paket Pro</h3><p>Coba ubah outlet, horizon, atau skenario dengan data contoh. Di Pro, kamu menentukan sendiri bahan dan takaran tiap produk, lalu mengisi stok dan harga bahan.</p>'+
     action("Lihat paket Pro",isPartner()?"dash:Paket dan Langganan":"preview-plan:Pro","quiet")+'</section>':"")+
-  '<div class="analytic-metrics">'+[["Total kebutuhan",kilograms(total.need)],["Bahan perlu dibeli",kilograms(total.buy)],["Prioritas restok",priority.length+" bahan per outlet"],[total.unknown?"Perkiraan biaya sementara":"Perkiraan biaya belanja",total.unknown&&!total.cost?"Isi harga bahan":rupiah(total.cost)]].map(([name,value])=>
-    '<div class="metric"><span>'+name+'</span><strong>'+value+'</strong></div>').join("")+'</div>'+
-  '<section class="analysis-card"><h3>Radar Restok</h3><p>Urutan dari stok yang diperkirakan habis paling cepat.</p>'+
-  (priority.length?'<ul class="restock-stack">'+priority.map(entry=>'<li><div><strong>'+entry.ingredient.name+'</strong><p>'+entry.outlet.name+'</p></div><div><strong>'+runwayLabel(entry.runway)+'</strong><p>Beli '+kilograms(entry.buy)+'</p></div></li>').join("")+'</ul>':
-   '<p class="notice">Stok bahan mencukupi untuk skenario dan horizon pilihan.</p>')+'</section>'+
-  '<section class="analysis-card"><h3>Rencana Belanja Bahan</h3><p>Kebutuhan dihitung dari perkiraan jumlah paket dan takaran resep demo. Stok tersisa dinyatakan dalam hari berdasarkan perkiraan pemakaian. Dalam tampilan gabungan, umur stok menampilkan outlet yang stoknya paling cepat habis.</p>'+
-  '<div class="table-scroll" tabindex="0" aria-label="Rencana belanja bahan"><table class="stock-table"><thead><tr><th scope="col">Bahan</th><th scope="col">Kebutuhan</th><th scope="col">Stok</th><th scope="col">Perlu dibeli</th><th scope="col">Stok cukup</th><th scope="col">Biaya</th></tr></thead><tbody>'+
-  totalsForIngredient.map(row=>ingredientRow(row.ingredient.name,row)).join("")+'</tbody><tfoot>'+ingredientRow("Total",total)+'</tfoot></table></div>'+
-  '<details class="chart-details"><summary>Lihat takaran resep demo per paket</summary><div class="table-scroll" tabindex="0" aria-label="Resep demo"><table class="stock-table"><thead><tr><th scope="col">Bahan</th>'+
-  products.map(item=>'<th scope="col">'+item.name+'</th>').join("")+'</tr></thead><tbody>'+ingredients.map(ingredient=>'<tr><th scope="row">'+ingredient.name+'</th>'+ingredient.grams.map(grams=>'<td>'+grams+' g</td>').join("")+'</tr>').join("")+'</tbody></table></div></details></section>'+
-  (!preview?'<section class="analysis-card"><h3>Perbarui stok dan harga</h3><p>Isi stok yang tersedia dan, jika ada, harga beli per kilogram.</p><form class="field-list" data-form="ingredient-stock">'+
-   stockFields+'<div class="actions"><button class="btn" type="submit">Hitung ulang kebutuhan</button></div></form></section>':"")+'</div>';
+  '<div id="ingredient-results" class="analytics">'+ingredientResults(preview)+'</div>'+
+  (preview?readOnlyRecipes():recipeEditor()+ingredientCatalogEditor())+
+  (!preview?'<section class="analysis-card"><h3>Perbarui stok dan harga</h3><p>Isi stok yang tersedia dan, jika ada, harga beli per satuan beli.</p><form class="field-list" data-form="ingredient-stock">'+
+   (catalog.length?stockFields:'<p class="notice">Tambahkan bahan di Daftar bahan lebih dulu.</p>')+'<div class="actions"><button class="btn" type="submit" '+(catalog.length?"":"disabled")+'>Hitung ulang kebutuhan</button></div></form></section>':"")+'</div>';
 }
 function materialsPreview(){
  return page(back("Kembali ke beranda","welcome")+ingredientForecastPage(true));
@@ -787,15 +940,61 @@ function materialsFiltersAvailable(){
 function saveMaterialInputs(form){
  if(!isPartner()||activeTier()!=="Pro"||!form.checkValidity())return;
  for(const outlet of forecastScope().outlets){
-  state.ingredientStock[outlet.id]=Object.fromEntries(ingredients.map(ingredient=>[
-   ingredient.id,Math.round(form.elements[outlet.id+"-"+ingredient.id].valueAsNumber*1000)
+  state.ingredientStock[outlet.id]=Object.fromEntries(state.ingredients.map(ingredient=>[
+   ingredient.id,Math.round(form.elements[outlet.id+"-"+ingredient.id].valueAsNumber*unitInfo[ingredient.unit].factor)
   ]));
-  state.ingredientPrices[outlet.id]=Object.fromEntries(ingredients.map(ingredient=>[
+  state.ingredientPrices[outlet.id]=Object.fromEntries(state.ingredients.map(ingredient=>[
    ingredient.id,form.elements["price-"+outlet.id+"-"+ingredient.id].value===""?null:
     form.elements["price-"+outlet.id+"-"+ingredient.id].valueAsNumber
   ]));
  }
  render();announce("Kebutuhan, prioritas restok, dan biaya bahan diperbarui.");
+}
+function refreshIngredientResults(){
+ const box=document.querySelector("#ingredient-results");
+ if(box)box.innerHTML=ingredientResults(false);
+ announce("Kebutuhan bahan dihitung ulang.");
+}
+function recipeChange(target){
+ if(!canEditRecipes())return;
+ const {recipe,product,index,ingredient}=target.dataset;
+ const keep=()=>{render();document.getElementById(target.id)?.focus();};
+ if(recipe==="ingredient"||recipe==="qty"){
+  if(!state.recipes[product])state.recipes[product]=[];
+  const lines=state.recipes[product],line=lines[Number(index)];
+  if(!line)return;
+  if(recipe==="ingredient"){
+   if(lines.some((entry,position)=>position!==Number(index)&&entry.ingredientId===target.value)){keep();announce("Bahan itu sudah ada di resep ini.");return;}
+   line.ingredientId=target.value;keep();announce("Bahan resep diperbarui.");return;
+  }
+  const qty=target.valueAsNumber;
+  if(!Number.isFinite(qty)||qty<0||qty>100000){keep();announce("Takaran harus berupa angka 0 sampai 100.000.");return;}
+  line.qty=qty;refreshIngredientResults();return;
+ }
+ if(recipe==="demand"){
+  const amount=target.valueAsNumber;
+  if(!Number.isInteger(amount)||amount<0||amount>1000){keep();announce("Perkiraan harian harus bilangan bulat 0 sampai 1.000.");return;}
+  state.manualDemand[product]=amount;refreshIngredientResults();return;
+ }
+ if(recipe==="name"){
+  const name=target.value.trim();
+  const item=state.ingredients.find(entry=>entry.id===ingredient);
+  const duplicate=state.ingredients.some(entry=>entry.id!==ingredient&&entry.name.toLowerCase()===name.toLowerCase());
+  if(!item||!name||duplicate){keep();announce(duplicate?"Nama bahan sudah ada di daftar.":"Nama bahan tidak boleh kosong.");return;}
+  item.name=name;render();document.getElementById(target.id)?.focus();announce("Nama bahan diperbarui.");
+ }
+}
+function addIngredient(form){
+ if(!canEditRecipes())return;
+ const name=form.elements.name.value.trim(),unit=form.elements.unit.value;
+ const status=n=>announce(n);
+ if(!name||name.length>40||!(unit in unitInfo)){status("Isi nama bahan (maksimal 40 karakter) dan pilih satuan.");return;}
+ if(state.ingredients.some(item=>item.name.toLowerCase()===name.toLowerCase())){status("Nama bahan sudah ada di daftar.");return;}
+ if(state.ingredients.length>=20){status("Daftar bahan penuh. Hapus bahan yang tidak dipakai lebih dulu.");return;}
+ state.ingredientSeq=(state.ingredientSeq??0)+1;
+ state.ingredients.push({id:"bahan-"+state.ingredientSeq,name,unit});
+ render();announce(name+" ditambahkan ke daftar bahan.");
+ document.querySelector('#daftar-bahan input[name="name"]')?.focus();
 }
 function outletsPage(){
  const days=recentDemoDays.slice(-state.period);
@@ -847,7 +1046,7 @@ function totals(rows){
 const percent=(part,whole)=>whole?Math.round(part/whole*100)+"%":"0%";
 const demoOutlets=[
  {id:"jatinangor",name:"Roti Sore Jatinangor"},
- {id:"bandung",name:"Roti Sore Bandung"}
+ {id:"kampus",name:"Roti Sore Kampus"}
 ];
 const combinedScope={id:"all",name:"Semua outlet (gabungan)"};
 function outletSales(day,outlet){
@@ -1043,11 +1242,11 @@ function runAction(command){
   case "login":go("login");break;
   case "cancel-login":state.checkoutAfterLogin=false;go("product");break;
   case "merchant-info":{const info=document.querySelector("#fitur-mitra");info.focus();info.scrollIntoView({block:"start"});break;}
-  case "register-merchant":openRoles("register");state.selectedRole="Mitra Usaha";render();app.focus();break;
-  case "register":openRoles("register");break;
+  case "register-merchant":state.authMode="register";state.selectedRole="Mitra Usaha";go("registerForm");break;
+  case "register":state.authMode="register";state.selectedRole=state.checkoutAfterLogin?"Pembeli":(state.selectedRole||"Pembeli");go("registerForm");break;
   case "roles":go("roles");break;
   case "role-switch":openRoles("login");break;
-  case "role":state.selectedRole=value;render();app.querySelector('[aria-pressed="true"]').focus();break;
+  case "role":state.selectedRole=value;if(state.authMode==="register")go("registerForm");else setRole();break;
   case "continue-role":if(state.selectedRole){if(state.authMode==="register")go("registerForm");else setRole();}break;
   case "logout":state=createState();go("welcome");announce("Sesi demo diakhiri.");break;
   case "set-city":state.city=value;state.query="";go("catalog");break;
@@ -1079,6 +1278,32 @@ function runAction(command){
    document.querySelector("#recommendation").close();
    runAction("dash:Stok");announce("Rencana besok disimpan untuk sesi demo.");break;
   case "clear-advice":state.stockDraft=null;runAction("dash:Stok");break;
+  case "recipe-add":{
+   if(!canEditRecipes())return;
+   if(!state.recipes[value])state.recipes[value]=[];
+   const lines=state.recipes[value];
+   const free=state.ingredients.find(item=>!lines.some(line=>line.ingredientId===item.id));
+   if(!free){announce("Semua bahan di daftar sudah ada di resep ini.");break;}
+   lines.push({ingredientId:free.id,qty:0});
+   render();document.getElementById("rq-"+value+"-"+(lines.length-1))?.focus();announce("Baris bahan ditambahkan. Isi takaran per paket.");break;
+  }
+  case "recipe-del":{
+   if(!canEditRecipes())return;
+   const [productId,position]=value.split("-");
+   const lines=state.recipes[productId];
+   if(!lines||!lines[Number(position)])return;
+   lines.splice(Number(position),1);
+   render();announce("Bahan dihapus dari resep.");break;
+  }
+  case "ingredient-del":{
+   if(!canEditRecipes())return;
+   const inUse=Object.values(state.recipes).some(lines=>lines.some(line=>line.ingredientId===value));
+   if(inUse){announce("Bahan masih dipakai di resep.");break;}
+   state.ingredients=state.ingredients.filter(item=>item.id!==value);
+   for(const outletId of Object.keys(state.ingredientStock))delete state.ingredientStock[outletId][value];
+   for(const outletId of Object.keys(state.ingredientPrices))delete state.ingredientPrices[outletId][value];
+   render();announce("Bahan dihapus dari daftar.");break;
+  }
   case "dash":if(!isPartner())return;state.dash=value;render();app.querySelector('.dashnav [aria-current="page"]')?.focus();break;
   case "partner-order":merchantOrderAction(value);break;
   case "delivery-arrived":merchantOrderAction(value,true);break;
@@ -1105,7 +1330,7 @@ function runAction(command){
    state.requestedTier=value;
    if(isPartner()){enterMerchantDashboard();break;}
    state.checkoutAfterLogin=false;
-   state.authMode="register";state.selectedRole="Mitra Usaha";go("roles");break;
+   state.authMode="register";state.selectedRole="Mitra Usaha";go("registerForm");break;
   case "plan":{
    const [tier,requestedMonths]=value.split("-");
    const plan=plans.find(option=>option.name===tier);
@@ -1146,6 +1371,7 @@ document.addEventListener("input",event=>{
  }
 });
 document.addEventListener("change",event=>{
+ if(event.target.dataset?.recipe){recipeChange(event.target);return;}
  const {id,value}=event.target;
  if(id==="method"||id==="fulfillment-pickup"||id==="fulfillment-delivery"||id.startsWith("courier-")){
   if(id==="method")state.method=value;
@@ -1178,8 +1404,10 @@ document.addEventListener("submit",event=>{
  event.preventDefault();
  const form=event.target;
  switch(form.dataset.form){
-  case "login":form.reset();openRoles("login");break;
-  case "register":form.reset();setRole();break;
+  case "login":case "register":{
+   const picked=state.checkoutAfterLogin?"Pembeli":(form.elements.role?.value||"Pembeli");
+   state.authMode=form.dataset.form;state.selectedRole=picked;form.reset();setRole();break;
+  }
   case "recover":form.reset();go("login");announce("Simulasi pemulihan selesai. Tidak ada pesan yang dikirim.");break;
   case "onboarding":form.reset();enterMerchantDashboard();announce("Outlet demo aktif.");break;
   case "review":{
@@ -1197,6 +1425,7 @@ document.addEventListener("submit",event=>{
   case "buyer-promo":applyVoucher(form.elements.promo.value);break;
   case "merchant-pickup":validatePickup(form);break;
   case "ingredient-stock":saveMaterialInputs(form);break;
+  case "ingredient-add":addIngredient(form);break;
   case "stock":state.stock=Number(form.elements.stock.value);render();announce("Catatan stok diperbarui untuk sesi ini.");break;
   case "offer":if(isPartner())submitOffer(form);break;
 
